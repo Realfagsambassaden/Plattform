@@ -106,25 +106,25 @@ filer:
     dato: '2026-11-27'
     versjon: 3
   flervariabel-kalkulus/kapitler/03-kurver-og-flater/03-flateintegraler.qmd:
-    blob: 2c6229298a0d33b9e98092b44bc69012b84b7da8
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 5c6109e6265721b9106eded4092118b26484da3a
+    dato: '2026-11-29'
+    versjon: 3
   flervariabel-kalkulus/kapitler/03-kurver-og-flater/04-oppgaver.qmd:
-    blob: dcf2913f7175a371d274bc2c41e35f085e205839
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 45a1537d3ea908f294b5e12d9c59dd2918d08cde
+    dato: '2026-11-29'
+    versjon: 3
   flervariabel-kalkulus/kapitler/03-kurver-og-flater/index.qmd:
     blob: 011920e8fc83b8692cd36be9281b20f14c9e0aed
     dato: '2026-11-25'
     versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/01-vektorfelt.qmd:
-    blob: 9742e34a65f762fa68a7c9417a0c84ee20f0144b
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 138cf0007849941c9786140700030450abb18176
+    dato: '2026-11-29'
+    versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/02-divergens-og-curl.qmd:
-    blob: 6c6e42dbbec00c1a660e1a885a5551580b824017
-    dato: '2026-11-16'
-    versjon: 2
+    blob: cbfbc819808787c4414ef0abed69588ef13af378
+    dato: '2026-11-29'
+    versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/03-linjeintegraler-av-vektorfelt.qmd:
     blob: 618e4389005a17102f582e4520631c36bdb589d5
     dato: '2026-11-18'
@@ -374,41 +374,41 @@ filer:
     dato: '2026-11-28'
     versjon: 3
   fysikk-forkurs/kapitler/04-krefter/01-bevegelsesmengde.qmd:
-    blob: d9e39089f1ca979927c445db13c36d2cdd77ac0e
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 7193be00b2db93948a65e8b9ee5d0eba22eb57ef
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/02-newtons-lover-og-kraft-begrepet.qmd:
     blob: ed9dd1d3850a9db07cd889044ce45d301fa52f93
-    dato: '2026-11-16'
-    versjon: 2
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/03-krefter-i-dagliglivet.qmd:
-    blob: e8c89590e29b96c5d454921ab1537a346c8aae86
-    dato: '2026-11-16'
-    versjon: 2
+    blob: eed5dffa8a140bc1cbe0b16bd40e3ea4bf082220
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/04-krefter-i-planet-dekomponering.qmd:
-    blob: d2dfcf93e82794a88c036187b179b8fe19bd76b6
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 34cbc6eb8353ef72319236516dcd73c98b82eb95
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/05-sirkelbevegelse-og-krefter.qmd:
-    blob: c0c410a661385da557046b456f1c138db484cec9
-    dato: '2026-11-16'
-    versjon: 2
+    blob: d890a8273c4dcdd34d0302be9c0beac01c5db63e
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/06-bevaring-av-bevegelsesmengde.qmd:
-    blob: 173b5460b94c27008dfd871fc8f2169e52f1c59b
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 57897e1772ace691d5832d4f212a43d020047007
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/07-sammensatte-mekanikkoppgaver.qmd:
     blob: b0f6f73243532331e6d153b1870fb104ba59b547
     dato: '2026-11-25'
     versjon: 3
   fysikk-forkurs/kapitler/04-krefter/08-ekstraoppgaver.qmd:
-    blob: a73d1ca1be8b2e28854bd8307050bff1edbdaa85
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 4641d5638bc9f2c86ec420bd3bf56f26689e5097
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/04-krefter/index.qmd:
-    blob: 5b8f64c867ba15ffa04b1cb1494ec4efd0f31d9a
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 4c57b2fe91f9854af3182ceccae56a97854acd2b
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/01-arbeid.qmd:
     blob: fb64745c95dc252c34960c74947adf5cfc6db735
     dato: '2026-11-16'
@@ -658,17 +658,17 @@ filer:
     dato: '2026-11-19'
     versjon: 3
   fysikk-forkurs/kapitler/13-programmering/04-skratt-kast-med-luftmotstand.qmd:
-    blob: 4629df4a534b1d33dcf232d912249c87d7bb9060
-    dato: '2026-11-15'
-    versjon: 2
+    blob: 9ff275b7ecf9d4c90efa9aa2cd2885722561b7df
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/13-programmering/05-svingninger-numerisk.qmd:
-    blob: aa9aa73458eb5ec29ed79e9634b7cb2ffbe0198f
-    dato: '2026-11-15'
-    versjon: 2
+    blob: f90676cd2c3d83960da456383a7f53b89a73dcda
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/13-programmering/06-arbeid-og-numerisk-integrasjon.qmd:
-    blob: b79c282d5b9cec2214bd3f857a71664c99464f95
-    dato: '2026-11-15'
-    versjon: 2
+    blob: 08c8f9bb97971539bac50fcbbdd3fb4e7ee24feb
+    dato: '2026-11-29'
+    versjon: 3
   fysikk-forkurs/kapitler/13-programmering/index.qmd:
     blob: 2938f643bfb86fc0c19645741a6d251c05400722
     dato: '2026-11-19'
