@@ -130,17 +130,17 @@ filer:
     dato: '2026-11-18'
     versjon: 2
   flervariabel-kalkulus/kapitler/04-vektorfelt/04-konservative-felt.qmd:
-    blob: e5af376c89354b4461ba1c430b99f30f88e97e0c
-    dato: '2026-11-17'
-    versjon: 2
+    blob: c28466bb5be30791269651d824e962885273c7c6
+    dato: '2026-11-30'
+    versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/05-oppgaver.qmd:
     blob: a4a2a86f327133e54fd965c6d61da09dbfb4c19d
     dato: '2026-11-18'
     versjon: 2
   flervariabel-kalkulus/kapitler/04-vektorfelt/index.qmd:
     blob: 2f89a23eaf2b11ff25c81b22bdf486c0cb6599ab
-    dato: '2026-11-17'
-    versjon: 2
+    dato: '2026-11-30'
+    versjon: 3
   flervariabel-kalkulus/kapitler/05-integralsetninger/01-fluks-i-planet.qmd:
     blob: 2d4d941b6e685c57b64a750edee460e14c0471fa
     dato: '2026-11-18'
@@ -410,37 +410,37 @@ filer:
     dato: '2026-11-29'
     versjon: 3
   fysikk-forkurs/kapitler/05-energi/01-arbeid.qmd:
-    blob: fb64745c95dc252c34960c74947adf5cfc6db735
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 5295aaa642eb25b9ac4c2b06b1d92eb0c74d5679
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/02-energi.qmd:
-    blob: f5211ed75120f2850b467eb06da7ecb86a33b968
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 1bf57fd5571f6afa90329af07d818c9867fe40d5
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/03-energitap.qmd:
-    blob: e20ca7a316d0a6f7551a1705e2dd0ff6ebfcf5b7
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 0e003aafd7441a7fc3ec28ac2f0311eff047eca8
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/04-bevaring-av-mekanisk-energi.qmd:
-    blob: c6cf233790ce030353d27aca322b92633fe7a179
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 5f009b1b9a5edd8c96af890294e17599a33bb34b
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/05-effekt.qmd:
-    blob: 8a765e3560eb0f606a671405c71ad6c8c7c59b88
-    dato: '2026-11-16'
-    versjon: 2
+    blob: e77c48c23561e2abd4bbb55df50c62a6e00ceb42
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/06-stot.qmd:
-    blob: ecaa60a30879e5d62ee05ebfa9cda877abfdc20d
-    dato: '2026-11-16'
-    versjon: 2
+    blob: b9aea559dd02994fd507bffa5d4a761102e7f347
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/07-ekstraoppgaver.qmd:
-    blob: 1b69519034d641cd2c1d06c023308f181d487e7f
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 86b2ce1cab919f3c5840238b6c2629e4170d2ff9
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/05-energi/index.qmd:
     blob: af155d593e70176364324caeeb1ec76c47adb7c9
-    dato: '2026-11-16'
-    versjon: 2
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/06-statikk/01-kraftlikevekt-f-0.qmd:
     blob: 3b88d64c394b61fda1534e9dcb8376dcfcdf5030
     dato: '2026-11-17'
@@ -618,33 +618,33 @@ filer:
     dato: '2026-11-18'
     versjon: 2
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/01-atomets-oppbygning.qmd:
-    blob: 86ac631836c82511e00e26ccfd951c66fea5a3b7
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 73f80864b4dd03444bf251f71a02abf92e576b66
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/02-kvanter-og-fotoner.qmd:
-    blob: 33bd1ee37a0df718170b7f212736d58bcb938d16
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 1f956bf269655de91f9671e91f5b15bcc617c3ea
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/03-spektre-og-energinivaer.qmd:
-    blob: 615cf5fb82fbcaeeb55ccd05b9d49155291503ac
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 786ee5c481112bf182dc4ef644b3d3755d0d22f5
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/04-atomkjernen.qmd:
-    blob: 48d615d65b6d3dae46900971f613e8672479facf
-    dato: '2026-11-16'
-    versjon: 2
+    blob: d0755b81bb74fb894ca4fdf05c242cf1e9f5f025
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/05-radioaktivitet-og-straling.qmd:
-    blob: b5283736cd942fe52841585875428d143d0d1b91
-    dato: '2026-11-16'
-    versjon: 2
+    blob: e91470aded6f1e763471d645d30273c98c74ecd8
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/06-kjernereaksjoner-og-kjerneenergi.qmd:
-    blob: 3286133f22d3e625f41d60080fd43219ca8ec0a0
-    dato: '2026-11-16'
-    versjon: 2
+    blob: 0719ea328ee43b6a02e80b14b881373f8cfaa915
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/12-atom-og-kjernefysikk/index.qmd:
     blob: a6f920f5613639a060a6d8995807d77ce9fb9cc1
-    dato: '2026-11-16'
-    versjon: 2
+    dato: '2026-11-30'
+    versjon: 3
   fysikk-forkurs/kapitler/13-programmering/01-python-i-fysikk.qmd:
     blob: 954d11bd1b08d26d5b763745bc7fdadebb92d5fb
     dato: '2026-11-19'
