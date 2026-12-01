@@ -307,6 +307,36 @@ if _bank.exists():
     except Exception as _e:
         print('ADVARSEL: fikk ikke oppdatert katalogen i studie/sporsmal.json:', _e)
 
+# ---- tema-sok.json for «Finn tema»: undertemaer, temaer og begreper, med lenke per nivå
+sok = []
+for o in omrader:
+    for e in o['temaer']:
+        ss = sider_per_tema[e['id']]
+        if not ss: continue
+        for d in e['undertemaer']:
+            dss = [x for x in ss if x['undertema'] == d['id']]
+            if not dss or d['id'] == 'oppgaver': continue
+            nv = {}
+            for x in dss: nv.setdefault(x['niva'] or 'annet', html(x['qmd']))
+            sok.append({'t': d['tittel'], 'hvor': f"{e['tittel']} · {o['tittel']}", 'nv': nv})
+        sok.append({'t': e['tittel'], 'hvor': o['tittel'], 'nv': {'alle': f"/tema/{o['id']}/{e['id']}.html"}})
+_begrep = {}
+for f in fag_liste:
+    for k in f['kapitler']:
+        for s_ in k['sider']:
+            sti = f"{f['kortnavn']}/kapitler/{k['dir']}/{s_['fil']}"
+            fm = re.match(r'^---\n(.*?)\n---', (P / sti).read_text(encoding='utf-8'), re.S)
+            m = fm and re.search(r'^begreper:\s*(\[.*\])\s*$', fm.group(1), re.M)
+            if not m: continue
+            try: bl = json.loads(m.group(1))
+            except ValueError: continue
+            niva = f.get('niva') or 'annet'
+            for b_ in bl[:1] + [x for x in bl[1:] if x[0].isupper()]:   # første form + egennavn (unngår bøyningsformer)
+                _begrep.setdefault(b_.lower(), {'t': b_, 'hvor': s_['tittel'], 'nv': {}})['nv'].setdefault(niva, html(sti))
+sok += list(_begrep.values())
+sok.sort(key=lambda x: x['t'].lower())
+(P / 'tema-sok.json').write_text(json.dumps({'nivanavn': NIVA_NAVN, 'liste': sok}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+
 (P / 'loyper.json').write_text(json.dumps({
     'temarekke': temarekke, 'nivanavn': NIVA_NAVN,
     'loyper': [{'id': L['id'], 'tittel': L['tittel'], 'url': html(L['oversikt']),
@@ -349,10 +379,10 @@ if fag_liste:
 meny = ['    left:', '      - text: Lærebøker', '        menu:']
 for f in fag_liste:
     meny += [f'          - href: {f["kortnavn"]}/index.qmd', f'            text: "{f["tittel"]}"']
-meny += ['      - text: Temaer', '        menu:', '          - href: tema/index.qmd', '            text: "Alle temaer (på tvers av lærebøkene)"']
-for o in omrader:
-    meny += [f'          - href: tema/{o["id"]}/index.qmd', f'            text: "{o["tittel"]}"']
-if HAR_LARER: meny += ['          - text: "---"', '          - href: larer/index.qmd', '            text: "For lærere: design din forelesning"']  # under Temaer
+# «Finn tema» (Bens beslutning 1. des. 2026): søk og alfabetisk liste i stedet for en meny med områder.
+# assets/js/finn-tema.js åpner panelet; finnes temaet på flere nivåer, velger man nivå i en boks.
+meny += ['      - href: "tema/index.qmd#finn-tema"', '        text: "🔍 Finn tema"']
+if HAR_LARER: meny[meny.index('      - text: Lærebøker') + 2 + 2 * len(fag_liste):0] = ['          - text: "---"', '          - href: larer/index.qmd', '            text: "For lærere: design din forelesning"']
 
 yml = (P / '_quarto.yml').read_text(encoding='utf-8')
 yml = re.sub(r'\n# >>> fag-sidemeny.*?# <<< fag-sidemeny\n', '\n', yml, flags=re.S)

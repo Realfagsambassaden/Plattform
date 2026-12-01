@@ -35,3 +35,4 @@ __pycache__/
 hint-tjener/statisk/eksamen/*/
 eksamener-repo/
 verktoy/fiktiv_klasse/node_modules/
+/tema-sok.json
