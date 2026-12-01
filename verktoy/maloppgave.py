@@ -18,11 +18,36 @@ import re
 KONST = {'g': 9.81, 'ke': 8.99e9, 'eps0': 8.85e-12, 'mu0': 4e-7 * math.pi, 'qe': 1.602e-19, 'me': 9.11e-31,
          'mp': 1.673e-27, 'c': 3.00e8, 'G': 6.67e-11, 'kB': 1.38e-23, 'NA': 6.022e23, 'Rg': 8.314, 'h': 6.626e-34,
          'sigma': 5.67e-8}
+def _js(f):
+    # Som JavaScript: ugyldige verdier gir NaN i stedet for unntak (oppgaver.js trekker da nye tall).
+    def g(x):
+        try:
+            return f(x)
+        except (ValueError, OverflowError, ZeroDivisionError):
+            return math.nan
+    return g
+
+
 FUNK = {'sqrt': math.sqrt, 'sin': math.sin, 'cos': math.cos, 'tan': math.tan, 'asin': math.asin, 'acos': math.acos,
         'atan': math.atan, 'ln': math.log, 'log': math.log10, 'exp': math.exp, 'abs': abs,
         'sind': lambda x: math.sin(math.radians(x)), 'cosd': lambda x: math.cos(math.radians(x)),
         'tand': lambda x: math.tan(math.radians(x)), 'asind': lambda x: math.degrees(math.asin(x)),
         'acosd': lambda x: math.degrees(math.acos(x)), 'atand': lambda x: math.degrees(math.atan(x))}
+FUNK = {k: _js(f) for k, f in FUNK.items()}
+
+
+def _del(x, y):
+    if y == 0:
+        return math.nan if x == 0 or math.isnan(x) else math.copysign(math.inf, x)
+    return x / y
+
+
+def _pot(x, y):
+    try:
+        r = x ** y
+        return math.nan if isinstance(r, complex) else r
+    except (OverflowError, ZeroDivisionError):
+        return math.inf
 TOK = re.compile(r'\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z_]\w*|<=|>=|[-+*/^()<>]')
 UTTR = re.compile(r'\{\{([^{}|]+)(?:\|(\d))?\}\}')
 
@@ -59,13 +84,13 @@ def regn(uttr, v):
     def prod():
         x = pot()
         while nes() in ('*', '/'):
-            o = ta(); y = pot(); x = x * y if o == '*' else x / y
+            o = ta(); y = pot(); x = x * y if o == '*' else _del(x, y)
         return x
 
     def pot():
         x = fortegn()
         if nes() == '^':
-            ta(); x = x ** pot()
+            ta(); x = _pot(x, pot())
         return x
 
     def fortegn():
@@ -153,6 +178,8 @@ def avled(mal, v):
 
 
 def oppfyller(mal, v):
+    if any(isinstance(x, float) and not math.isfinite(x) for x in v.values()):
+        return False   # som i nettleseren: NaN/uendelig i en hjelpestørrelse gir nytt tallsett
     return all(regn(k, v) == 1 for k in mal['krav'])
 
 

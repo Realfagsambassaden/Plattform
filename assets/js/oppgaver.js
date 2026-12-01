@@ -107,6 +107,7 @@
       mal.vars.forEach(function (a) { var k = Math.floor((a.maks - a.min) / a.steg + 1e-9) + 1; var x = a.min + Math.floor(rng() * k) * a.steg; v[a.navn] = +x.toFixed(a.des + 6); vis[a.navn] = x.toFixed(a.des); });
       try {
         mal.avl.forEach(function (d) { v[d.navn] = regn(d.u, v); });
+        if (mal.avl.some(function (d) { return !isFinite(v[d.navn]); })) continue;   // ugyldig hjelpestørrelse: trekk på nytt
         if (mal.krav.every(function (k) { return regn(k, v) === 1; })) return { v: v, vis: vis };
       } catch (e) { return null; }
     }
