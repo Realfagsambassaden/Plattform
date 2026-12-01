@@ -126,37 +126,37 @@ filer:
     dato: '2026-11-29'
     versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/03-linjeintegraler-av-vektorfelt.qmd:
-    blob: 618e4389005a17102f582e4520631c36bdb589d5
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 2125815773fdfdbd5cad2fe845ceff08b032c4de
+    dato: '2026-12-01'
+    versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/04-konservative-felt.qmd:
     blob: c28466bb5be30791269651d824e962885273c7c6
     dato: '2026-11-30'
     versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/05-oppgaver.qmd:
-    blob: a4a2a86f327133e54fd965c6d61da09dbfb4c19d
-    dato: '2026-11-18'
-    versjon: 2
+    blob: dbb55546d9d3734b74ce2413e3afbbad85b144c2
+    dato: '2026-12-01'
+    versjon: 3
   flervariabel-kalkulus/kapitler/04-vektorfelt/index.qmd:
     blob: 2f89a23eaf2b11ff25c81b22bdf486c0cb6599ab
     dato: '2026-11-30'
     versjon: 3
   flervariabel-kalkulus/kapitler/05-integralsetninger/01-fluks-i-planet.qmd:
-    blob: 2d4d941b6e685c57b64a750edee460e14c0471fa
-    dato: '2026-11-18'
-    versjon: 2
+    blob: c7230f58b2711c18f01c0a89d66e99532c918704
+    dato: '2026-12-01'
+    versjon: 3
   flervariabel-kalkulus/kapitler/05-integralsetninger/02-greens-teorem.qmd:
-    blob: 748055a05641106cf41728dbcdc5f19152d83ae1
-    dato: '2026-11-18'
-    versjon: 2
+    blob: c157706569ccd3e02b467b6f593d011de3c7de28
+    dato: '2026-12-01'
+    versjon: 3
   flervariabel-kalkulus/kapitler/05-integralsetninger/03-fluks-i-rommet.qmd:
-    blob: 98ed380c19b3149a4c6ecaebfbcd41dc056baad9
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 7d79879c5c64ffe0a224b0a684f902e6d9e7c2cf
+    dato: '2026-12-01'
+    versjon: 3
   flervariabel-kalkulus/kapitler/05-integralsetninger/04-divergenssetningen.qmd:
-    blob: 4178b4b929eae9770be39a4436983cfa6cd111a9
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 750c8ceb2cd4ba0e6962d679669266ebcd6300ef
+    dato: '2026-12-01'
+    versjon: 3
   flervariabel-kalkulus/kapitler/05-integralsetninger/05-stokes-teorem.qmd:
     blob: 2ee3c3beae37186abd4e7273a645f52105a92e52
     dato: '2026-11-19'
@@ -442,65 +442,65 @@ filer:
     dato: '2026-11-30'
     versjon: 3
   fysikk-forkurs/kapitler/06-statikk/01-kraftlikevekt-f-0.qmd:
-    blob: 3b88d64c394b61fda1534e9dcb8376dcfcdf5030
-    dato: '2026-11-17'
-    versjon: 2
+    blob: a6184db9a03218913bcd238fae68ed3f5daa69d2
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/06-statikk/02-kraftmoment.qmd:
-    blob: 6061ad40d06ff3df104054a125a397bbe3044e0d
-    dato: '2026-11-17'
-    versjon: 2
+    blob: 20ce15564a1ae59794dca3fd9c5f74dcf6ed12b2
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/06-statikk/03-rotasjonslikevekt-og-fullstendig-likevekt.qmd:
-    blob: df2083675d4167ba6fe0e066bd8d97fa6511c70a
-    dato: '2026-11-17'
-    versjon: 2
+    blob: f8bab54fa717704c875267d7e10c690fab302635
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/06-statikk/04-massesenter.qmd:
-    blob: f7e3fed0ad15a212538ed7060ca87ca4b1411b94
-    dato: '2026-11-17'
-    versjon: 2
+    blob: ac21bdf6dad4fd2459af833757b8f4607801bfc4
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/06-statikk/05-ekstraoppgaver.qmd:
-    blob: 750c8cefda7c0379130bcf81a47f49a63fd2e38d
-    dato: '2026-11-17'
-    versjon: 2
+    blob: 8907273cadaa6ffc5e7564c0f49a4048a6c333db
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/06-statikk/index.qmd:
     blob: f15049ae52f706548c4e2a8e385418af195f5148
-    dato: '2026-11-17'
-    versjon: 2
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/07-svingninger/01-harmoniske-svingninger.qmd:
-    blob: 5cf497ca30b1eb90447653636477bfbbebde3a1a
-    dato: '2026-11-17'
-    versjon: 2
+    blob: d3e3ce959dfc38a17ad1a6b84e20af8bde826892
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/07-svingninger/02-fjaer-og-pendel.qmd:
-    blob: e2d55ed025c8d3d1fd0a279f817da64b06ef9442
-    dato: '2026-11-17'
-    versjon: 2
+    blob: ce4ec64a2b28da5b231af4044d78eb5a77df57d0
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/07-svingninger/index.qmd:
     blob: 6baf8cb63f99bac121d0669c3b1319e4533381c1
-    dato: '2026-11-17'
-    versjon: 2
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/08-fluider/01-introduksjon-til-fluidfysikk.qmd:
-    blob: 102bd9c507c1067992fab8044fd512765a16d966
-    dato: '2026-11-17'
-    versjon: 2
+    blob: 7951d5f358d2283917acf92ebac6bbc9fde1d986
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/08-fluider/02-trykk-i-vaesker.qmd:
-    blob: 694b2ca585d23eb4c1d5ed3e8c013378c1283bfe
-    dato: '2026-11-17'
-    versjon: 2
+    blob: e864ae318a6589fc0ad581924847d32ba63231a6
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/08-fluider/03-pascals-lov.qmd:
-    blob: 487e0557c9c8befc8ca1a0dbebeab9e326d6b96f
-    dato: '2026-11-17'
-    versjon: 2
+    blob: ea191516002ff0639ccbe0543602e8501cb4a728
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/08-fluider/04-oppdrift-og-arkimedes-lov.qmd:
-    blob: e08fc5bdbbf5f63caaa962d4c24956c41fef4c75
-    dato: '2026-11-17'
-    versjon: 2
+    blob: bc38ecf293950076dba59242ae5711f40d03cc5a
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/08-fluider/05-ekstraoppgaver.qmd:
-    blob: e15cbd048ae55c6c69f04dc899657f8d62ef7648
-    dato: '2026-11-17'
-    versjon: 2
+    blob: 69c71ab4128ff9e9b495f804f9b5bc21de3e04ef
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/08-fluider/index.qmd:
     blob: 3af122eded2e34687a36c869353007aed47fc6d5
-    dato: '2026-11-17'
-    versjon: 2
+    dato: '2026-12-01'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/01-indre-energi-varme-og-temperatur.qmd:
     blob: a5333d8dc461004815fc1280e71ea96f9b01a9e9
     dato: '2026-11-18'
