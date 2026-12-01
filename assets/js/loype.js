@@ -113,6 +113,7 @@
     if (info && info.niva) {
       var nvId = function (n) { return { 'Forkurs': 'forkurs', 'Ingeniør': 'ingenior', 'Fordypning': 'fordypning' }[n] || ''; };
       var hn = nvId(info.niva), tv = info.tvillinger || [], NIVA = [['forkurs', 'Forkurs'], ['ingenior', 'Ingeniør'], ['fordypning', 'Fordypning']];
+      try { if (hn) localStorage.setItem('fh-niva', hn); } catch (e) {}   // nivået du leser på, huskes (temasidene bruker det)
       var knott = function (kl) {
         return '<svg class="' + kl + '" viewBox="-70 -70 140 140" aria-hidden="true">' +
           '<path class="nb-merke" data-nv="forkurs" d="M-62 0h-12"/><path class="nb-merke" data-nv="ingenior" d="M0 -62v-12"/><path class="nb-merke" data-nv="fordypning" d="M62 0h12"/>' +

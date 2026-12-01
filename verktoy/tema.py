@@ -30,6 +30,16 @@ for o in omrader:
         e['undertemaer'] = list(e.get('undertemaer') or e.get('delemner') or []) + [{'id': 'oppgaver', 'tittel': 'Sammensatte oppgaver'}]
 NIVAER = [('forkurs', 'Forkurs'), ('ingenior', 'Ingeniør'), ('fordypning', 'Fordypning')]
 NIVA_NAVN = dict(NIVAER)
+# Nivået studenten har valgt (bryteren på forsiden eller nivået på siden de sist leste) ligger i localStorage «fh-niva».
+# Undertemasiden sender da rett videre til siden på det nivået; uten valg vises nivåene som før.
+VIDERE = """<script>(function(){try{var n=localStorage.getItem('fh-niva');if(!n||/[?&]alle=1/.test(location.search))return;
+var a=document.querySelectorAll('.dl-niva[data-nv="'+n+'"] a.dl-kort');if(a.length===1)location.replace(a[0].href);}catch(e){}})();</script>"""
+# Temasiden: bare kolonnen for valgt nivå, med en lenke for å se alle.
+BARE_NIVA = """<script>(function(){try{var n=localStorage.getItem('fh-niva'),t=document.querySelector('.niva-tabell');if(!n||!t||!t.querySelector('th[data-nv="'+n+'"]'))return;
+t.querySelectorAll('[data-nv]').forEach(function(c){if(c.getAttribute('data-nv')!==n)c.hidden=true;});
+var p=document.createElement('p');p.className='niva-vist';p.innerHTML='Viser nivået du har valgt. <a href="#">Vis alle nivåer</a>';
+p.querySelector('a').onclick=function(e){e.preventDefault();t.querySelectorAll('[data-nv]').forEach(function(c){c.hidden=false;});p.remove();};
+t.parentNode.insertBefore(p,t);}catch(e){}})();</script>"""
 def topp(t, felt):
     m = re.search(r'^' + felt + r':\s*"?([\w-]+)"?\s*(#.*)?$', t.split('\n---', 1)[0], re.M)
     return m.group(1) if m else None
@@ -194,7 +204,9 @@ for o in omrader:
                 dss = [x for x in ss if x['undertema'] == d['id']]
                 if not dss: continue
                 nv = [(k, t) for k, t in NIVAER if any(x['niva'] == k for x in dss)]
-                q.append(f'<li><a href="{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a>' + ''.join(f'<span class="ek-niva" data-nv="{k}">{t}</span>' for k, t in nv) + '</li>')
+                # Ingen nivåmerker her (Bens beslutning 1. des. 2026): lenken går via undertemasiden, som sender deg rett
+                # til siden på nivået du har valgt med bryteren.
+                q.append(f'<li data-nivaer="{" ".join(k for k, t in nv)}"><a href="{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a></li>')
             for x in ss:
                 if not x['undertema']: q.append(f'<li><a href="../../{x["qmd"].replace(".qmd", ".html")}">{escape(x["tittel"])}</a></li>')
             q.append('</ul>')
@@ -224,7 +236,7 @@ for o in omrader:
                 navn = f'<a class="dl-lenke" href="{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a>' if d['id'] else escape(d['tittel'])
                 h.append(f'<tr><th scope="row">{navn}</th>' + ''.join(
                     f'<td data-niva="{t}" data-nv="{k}">' + celle([x for x in ss if x['undertema'] == d['id'] and x['niva'] == k]) + '</td>' for k, t in nivaer) + '</tr>')
-            h += ['</tbody></table></div>', '```', '']
+            h += ['</tbody></table></div>', BARE_NIVA, '```', '']
             q += h
         else:
             q += ['::: {.callout-note title="Kommer"}', 'Vi har ikke stoff om dette temaet ennå. Har du forelesningsnotater du vil dele? [Donér dem her](https://realfagsambassaden.no/doner.html).', ':::', '']
@@ -243,7 +255,7 @@ for o in omrader:
                 dq.append(f'<section class="dl-niva" data-nv="{k or ""}"><h2>{t}</h2>' + ''.join(
                     f'<a class="dl-kort" href="../../../{x["qmd"].replace(".qmd", ".html")}"><span class="dl-tittel">{escape(x["tittel"])}</span><span class="tema-kilde">{escape(x["kilde"])}</span></a>'
                     for x in dss if x['niva'] == k) + '</section>')
-            dq += ['</div>', '```', '']
+            dq += ['</div>', VIDERE, '```', '']
             (UT / o['id'] / e['id'] / f'{d["id"]}.qmd').write_text('\n'.join(dq), encoding='utf-8')
 
 # løyper/index.qmd
@@ -318,27 +330,29 @@ for o in omrader:
         sb += [f'                - {s["qmd"]}' for s in ss if not s['undertema']]
 if uten_tema:
     sb += ['        - section: "Annet"', '          contents:'] + [f'            - {s}' for s, _, _ in uten_tema]
-sb += ['        - section: "Løyper"', '          href: loyper/index.qmd'] + (['          contents:'] if loyper else [])
-def kap_blokk(k, inn):
-    b = [f'{inn}- section: "{k["tittel"]}"'] + ([f'{inn}  href: {k["href"]}'] if k.get('href') else []) + [f'{inn}  contents:']
-    return b + [f'{inn}    - {x}' for x in k['sider']]
-for L in loyper:
-    sb += [f'            - section: "{L["tittel"]}"', f'              href: {L["oversikt"]}', '              contents:']
-    for d in L.get('struktur', []):
-        if d['tittel']:
-            sb += [f'                - section: "{d["tittel"]}"', '                  contents:']
-            for k in d['kapitler']: sb += kap_blokk(k, '                    ')
-        else:
-            for k in d['kapitler']: sb += kap_blokk(k, '                ')
+# Lærebøkene i sidemenyen, nummerert som i boka (1 Mekanikk → 1.2 Kinematikk → 1.2.1 …). Løypene ligger under Min side
+# (Bens beslutning 1. des. 2026): Forkurs og Ingeniørfysikk er lærebøker, ikke løyper.
+if fag_liste:
+    sb += ['        - section: "Lærebøker"', '          contents:']
+    def kap_blokk(f, k, inn):
+        b = [f'{inn}- section: "{k["nr"]} {k["tittel"]}"'] + ([f'{inn}  href: {f["kortnavn"]}/kapitler/{k["dir"]}/index.qmd'] if k.get('har_index') else []) + [f'{inn}  contents:']
+        return b + [f'{inn}    - {f["kortnavn"]}/kapitler/{k["dir"]}/{x["fil"]}' for x in k['sider']]
+    for f in fag_liste:
+        sb += [f'            - section: "{f["tittel"]}"', f'              href: {f["kortnavn"]}/index.qmd', '              contents:']
+        uten_del = [k for k in f['kapitler'] if not k.get('del')]
+        for k in uten_del: sb += kap_blokk(f, k, '                ')
+        for d in f.get('deler') or []:
+            sb += [f'                - section: "{d["nr"]} {d["tittel"]}"', f'                  href: {f["kortnavn"]}/del-{d["nr"]}.qmd', '                  contents:']
+            for k in f['kapitler']:
+                if k['dir'] in d['kapitler']: sb += kap_blokk(f, k, '                    ')
 
-meny = ['    left:', '      - text: Temaer', '        menu:', '          - href: tema/index.qmd', '            text: "Alle temaer"']
+meny = ['    left:', '      - text: Lærebøker', '        menu:']
+for f in fag_liste:
+    meny += [f'          - href: {f["kortnavn"]}/index.qmd', f'            text: "{f["tittel"]}"']
+meny += ['      - text: Temaer', '        menu:', '          - href: tema/index.qmd', '            text: "Alle temaer (på tvers av lærebøkene)"']
 for o in omrader:
-    meny += [f'          - href: tema/{o["id"]}/index.qmd', f'            text: "{o["tittel"]}"' + ('' if antall(o) else '')]
-meny += ['      - text: Løyper', '        menu:', '          - href: loyper/index.qmd', '            text: "Alle løyper"']
-for L in loyper:
-    meny += [f'          - href: {L["oversikt"]}', f'            text: "{L["tittel"]}"']
-if HAR_DEKNING: meny += ['          - href: dekning.qmd', '            text: "Lag din egen løype"']
-if HAR_LARER: meny += ['          - text: "---"', '          - href: larer/index.qmd', '            text: "For lærere: design din forelesning"']
+    meny += [f'          - href: tema/{o["id"]}/index.qmd', f'            text: "{o["tittel"]}"']
+if HAR_LARER: meny += ['          - text: "---"', '          - href: larer/index.qmd', '            text: "For lærere: design din forelesning"']  # under Temaer
 
 yml = (P / '_quarto.yml').read_text(encoding='utf-8')
 yml = re.sub(r'\n# >>> fag-sidemeny.*?# <<< fag-sidemeny\n', '\n', yml, flags=re.S)
@@ -362,8 +376,25 @@ if indeks.exists() and nv_f.exists() and '<!-- >>> nivakort' in indeks.read_text
         h.append(f'  <section class="niva-panel" id="niva-{k}" data-niva="{k}" data-nv="{k}">')
         h.append(f'    <div class="niva-hode"><h2>{escape(nv.get("overskrift") or nv["navn"])}</h2><p>{escape(nv.get("tekst", ""))}</p></div>')
         h.append('    <div class="niva-innhold">')
-        h.append('      <div class="niva-temaer"><h3 class="niva-del">Temaer</h3>')
-        if valgt:
+        bok = next((f for f in fag_liste if f.get('niva') == k and f.get('status') != 'skjult'), None)
+        if bok:
+            # Nivået har en lærebok: kortene er bokas kapitler (deler), nummerert, og går rett inn i boka.
+            omr_navn = {o['tittel']: o for o in omrader}
+            h.append(f'      <div class="niva-temaer"><h3 class="niva-del"><a href="{bok["kortnavn"]}/index.html">Lærebok: {escape(bok["tittel"])}</a></h3>')
+            h.append('        <div class="tk-rad">')
+            enheter = [(d['nr'], d['tittel'], f'{bok["kortnavn"]}/del-{d["nr"]}.html', sum(len(x['sider']) for x in bok['kapitler'] if x['dir'] in d['kapitler']),
+                        (omr_navn.get(d['tittel']) or {}).get('bilde')) for d in bok.get('deler') or []] or \
+                     [(x['nr'], x['tittel'], f'{bok["kortnavn"]}/kapitler/{x["dir"]}/index.html' if x.get('har_index') else f'{bok["kortnavn"]}/kapitler/{x["dir"]}/{x["sider"][0]["fil"].replace(".qmd", ".html")}',
+                       len(x['sider']), None) for x in bok['kapitler'] if x['sider']]
+            for nr, tit, href, n, bilde in enheter:
+                h.append(f'          <a class="tk" href="{href}">' + (f'<img src="assets/img/tegninger/{bilde}.webp" alt="" loading="lazy">' if bilde else '')
+                         + f'<span class="tk-navn"><span class="tk-nr">{nr}</span> {escape(tit)}</span><span class="tk-ant">{n} side{"r" if n != 1 else ""}</span></a>')
+            h.append('        </div>')
+            h.append(f'        <p class="niva-forkl"><a href="tema/index.html">Eller se alle temaer på tvers av lærebøkene →</a></p>')
+            h.append('      </div>')
+        else:
+          h.append('      <div class="niva-temaer"><h3 class="niva-del">Temaer</h3>')
+        if not bok and valgt:
             h.append('        <div class="tk-rad">')
             for o in valgt:
                 n = n_sider(o)
@@ -372,9 +403,9 @@ if indeks.exists() and nv_f.exists() and '<!-- >>> nivakort' in indeks.read_text
                          + f'<span class="tk-navn">{escape(o["tittel"])}</span>'
                          + (f'<span class="tk-ant">{n} side{"r" if n != 1 else ""}</span>' if n else '<span class="tk-ant">kommer</span>') + '</a>')
             h.append('        </div>')
-        else:
+        elif not bok:
             h.append('        <p class="niva-tom">Kommer snart.</p>')
-        h.append('      </div>')
+        if not bok: h.append('      </div>')
         # Til høyre: «Din vei» i stedet for en liste med løyper (Bens beslutning 17. nov. 2026). Studenten designer sin egen
         # løype i studieappen (gjerne ut fra en emnebeskrivelse), eller finner et kurs en underviser tilbyr.
         h.append('      <div class="niva-loyper"><h3 class="niva-del">Din vei</h3><p class="niva-forkl">Les fritt i temaene, eller følg en plan uke for uke.</p>')
