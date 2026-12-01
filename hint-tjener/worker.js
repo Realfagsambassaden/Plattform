@@ -690,6 +690,7 @@ async function hint(request, env, b, h) {
     `Emne: ${kort(b.emne, 120)}\n\n` +
     `Oppgave:\n${kort(b.oppgave, 2000)}\n\n` +
     `Løsningsforslag (bare for deg, ikke vis det):\n${kort(b.losning || losningFor(b.id), 2500) || "(ikke oppgitt)"}\n\n` +
+    (b.tallsvar ? `Studenten har fått egne tall i oppgaven (tallene over gjelder), så løsningsforslaget kan ha andre tall. Fremgangsmåten er den samme. Riktig sluttsvar med studentens tall: ${kort(b.tallsvar, 500)}\n\n` : "") +
     (tidligere.length ? `Hint studenten allerede har fått:\n${tidligere.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\n` : "") +
     `Dette har studenten prøvd:\n${kort(b.forsok, 1500) || "(ingenting skrevet)"}\n\n` +
     `Gi neste hint.`;
@@ -720,6 +721,7 @@ async function vurder(request, env, b, h) {
   const s = Object.assign({}, b.sporsmal || {});
   // Lærebokoppgaver: løsningsforslaget hentes fra det private repoet (studentene har det ikke).
   if (!s.forklaring) s.forklaring = losningFor(s.id) || "(ikke oppgitt: vurder selv om fysikken og regningen er riktig)";
+  if (s.varierende) s.riktig = `${kort(s.riktig, 300)} (med tallene i teksten). Oppgaven har varierende tall: studenten kan ha fått andre tall. Vurder fremgangsmåten, og regn ut svaret med studentens egne tall før du sier om det er riktig.`;
   // Læring for håndskriftsjekken: lærerens avgjørelser på bilder til gjennomsyn (bare korte beskrivelser, ingen bilder).
   let laering = "";
   if (bilde) {
@@ -904,6 +906,7 @@ async function dashman(request, env, b, h) {
       `Studenten jobber med denne oppgaven (${{ quiz: "et spørsmål i quizen", skann: "en oppgave studenten har skannet løsningen på", hint: "hint-knappen på oppgaven" }[b.oppgave.kilde] || "hint-knappen på oppgaven"}) og vil sparre med deg:`,
       `Oppgave: ${kort(b.oppgave.oppgave, 2000)}`,
       `Løsningsforslag (bare for deg – vis det ALDRI, verken helt eller delvis): ${kort(b.oppgave.losning || losningFor(b.oppgave.id), 2500) || "(ikke oppgitt)"}`,
+      ...(b.oppgave.tallsvar ? [`Studenten har fått egne tall i oppgaven, så løsningsforslaget kan ha andre tall (samme fremgangsmåte). Riktig sluttsvar med studentens tall (vis det ikke): ${kort(b.oppgave.tallsvar, 500)}`] : []),
       `Dette har studenten prøvd: ${kort(b.oppgave.forsok, 1500) || "(ingenting skrevet)"}`,
       ...((Array.isArray(b.oppgave.hint) ? b.oppgave.hint : []).slice(0, 3).map((x, i) => `Hint ${i + 1} studenten allerede har fått: ${kort(x, 600)}`)),
     ] : []),

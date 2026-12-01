@@ -7,6 +7,8 @@ id = sidens adresse + '#' + oppgavens nummer på siden (0, 1, 2 …), i samme re
 Bruk: python3 oppgaver.py <quarto-prosjektmappe>"""
 import json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import maloppgave  # noqa: E402
 
 P = Path(sys.argv[1])
 APNE = re.compile(r'^(:{3,})\s*\{(.*)\}\s*$')
@@ -45,7 +47,7 @@ def les(fil, url, kilde):
             klasse = a.group(2)
             node = {'farger': len(a.group(1)), 'klasse': klasse, 'linjer': [], 'losning': None, 'fasit': None}
             if '.oppgave' in re.findall(r'\.[\w-]+', klasse):
-                node['oppgave'] = {'nr': nr, 'tittel': attr(klasse, 'tittel'), 'niva': attr(klasse, 'niva')}; nr += 1
+                node['oppgave'] = {'nr': nr, 'tittel': attr(klasse, 'tittel'), 'niva': attr(klasse, 'niva'), 'klasse': klasse}; nr += 1
             stakk.append(node); continue
         if LUKK.match(linje) and stakk:
             node = stakk.pop()
@@ -55,9 +57,19 @@ def les(fil, url, kilde):
                 stakk[-1]['fasit'] = node['linjer']
             elif 'oppgave' in node:
                 o = node['oppgave']
-                ut.append({'id': f"{url}#{o['nr']}", 'url': url, 'kilde': kilde, 'side': side, 'tema': tema, 'undertema': undertema,
-                           'tittel': o['tittel'], 'niva': o['niva'], 'oppgave': rens(node['linjer'])[:2500],
-                           'fasit': rens(node['fasit'] or [])[:300]})
+                tekst, fasit = rens(node['linjer']), rens(node['fasit'] or [])
+                rad = {'id': f"{url}#{o['nr']}", 'url': url, 'kilde': kilde, 'side': side, 'tema': tema, 'undertema': undertema,
+                       'tittel': o['tittel'], 'niva': o['niva']}
+                try:   # oppgavemal: et fast standardsett med tall (studentens egne tall kan være andre)
+                    mal = maloppgave.les_mal(o['klasse'])
+                    v = mal and maloppgave.standardsett(mal)
+                    if v:
+                        tekst, fasit = maloppgave.sett_inn(tekst, mal, v), maloppgave.sett_inn(fasit, mal, v)
+                        rad['varierende'] = True
+                except Exception as e:  # noqa: BLE001
+                    print('Oppgavemal', url, o['nr'], e)
+                rad.update(oppgave=tekst[:2500], fasit=fasit[:300])
+                ut.append(rad)
             if stakk and node.get('oppgave') is None and '.losning' not in node['klasse'] and '.fasit' not in node['klasse']:
                 stakk[-1]['linjer'] += node['linjer']                  # annet innhold i oppgaven (f.eks. callout) tas med
             continue
