@@ -30,6 +30,7 @@ def _js(f):
 
 FUNK = {'sqrt': math.sqrt, 'sin': math.sin, 'cos': math.cos, 'tan': math.tan, 'asin': math.asin, 'acos': math.acos,
         'atan': math.atan, 'ln': math.log, 'log': math.log10, 'exp': math.exp, 'abs': abs,
+        'floor': math.floor, 'round': lambda x: math.floor(x + 0.5),
         'sind': lambda x: math.sin(math.radians(x)), 'cosd': lambda x: math.cos(math.radians(x)),
         'tand': lambda x: math.tan(math.radians(x)), 'asind': lambda x: math.degrees(math.asin(x)),
         'acosd': lambda x: math.degrees(math.acos(x)), 'atand': lambda x: math.degrees(math.atan(x))}
@@ -49,7 +50,7 @@ def _pot(x, y):
     except (OverflowError, ZeroDivisionError):
         return math.inf
 TOK = re.compile(r'\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z_]\w*|<=|>=|[-+*/^()<>]')
-UTTR = re.compile(r'\{\{([^{}|]+)(?:\|(\d))?\}\}')
+UTTR = re.compile(r'\{\{([^{}|]+)(?:\|(\d|h))?\}\}')
 
 
 def regn(uttr, v):
@@ -202,7 +203,8 @@ def sett_inn(tekst, mal, v):
         u = m.group(1).strip()
         if u in vis:
             return vis[u]
-        return tall_tekst(regn(u, v), int(m.group(2) or mal['siffer']))
+        x = regn(u, v)
+        return str(round(x)) if m.group(2) == 'h' else tall_tekst(x, int(m.group(2) or mal['siffer']))
     return UTTR.sub(bytt, tekst)
 
 

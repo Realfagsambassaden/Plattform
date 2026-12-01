@@ -22,7 +22,8 @@
 // variabler: navn=min:maks:steg (desimalene i tallene bestemmer hvor mange som vises, «2.0» → 2.0).
 // avledet (valgfritt): navn=uttrykk; …  – hjelpestørrelser som kan brukes i tekst, krav og fasit.
 // krav (valgfritt): betingelser skilt med ; (<, >, <=, >=) – tall som bryter dem trekkes på nytt (fysisk meningsfulle tall).
-// {{uttrykk}} regnes ut og vises med «siffer» gjeldende siffer (standard 2); {{uttrykk|3}} gir 3 siffer.
+// {{uttrykk}} regnes ut og vises med «siffer» gjeldende siffer (standard 2); {{uttrykk|3}} gir 3 siffer, {{uttrykk|h}} et helt tall.
+// Funksjoner: sqrt, sin, cos, tan (radianer), sind, cosd, tand (grader), asin … atand, ln, log, exp, abs, floor, round.
 // Konstanter: g, ke, eps0, mu0, qe, me, mp, c, G, kB, NA, Rg, h, sigma (variabler med samme navn går foran).
 // Kontroll før publisering: python3 verktoy/sjekk_maloppgaver.py <lærebokmappe>.
 (function () {
@@ -48,7 +49,7 @@
 
   // ---------------------------------------------------------------- oppgavemaler med varierende tall
   var KONST = { g: 9.81, ke: 8.99e9, eps0: 8.85e-12, mu0: 4e-7 * Math.PI, qe: 1.602e-19, me: 9.11e-31, mp: 1.673e-27, c: 3.00e8, G: 6.67e-11, kB: 1.38e-23, NA: 6.022e23, Rg: 8.314, h: 6.626e-34, sigma: 5.67e-8 };
-  var FUNK = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, ln: Math.log, log: Math.log10, exp: Math.exp, abs: Math.abs,
+  var FUNK = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, ln: Math.log, log: Math.log10, exp: Math.exp, abs: Math.abs, floor: Math.floor, round: Math.round,
     sind: function (x) { return Math.sin(x * Math.PI / 180); }, cosd: function (x) { return Math.cos(x * Math.PI / 180); }, tand: function (x) { return Math.tan(x * Math.PI / 180); },
     asind: function (x) { return Math.asin(x) * 180 / Math.PI; }, acosd: function (x) { return Math.acos(x) * 180 / Math.PI; }, atand: function (x) { return Math.atan(x) * 180 / Math.PI; } };
   function regn(uttr, v) {
@@ -128,10 +129,10 @@
     while ((n = gang.nextNode())) if (n.nodeValue.indexOf('{{') >= 0) noder.push(n);
     noder.forEach(function (nd) {
       var iSpan = !!(nd.parentNode && nd.parentNode.closest && nd.parentNode.closest('.math')), txt = nd.nodeValue;
-      nd.nodeValue = txt.replace(/\{\{([^{}|]+)(?:\|(\d))?\}\}/g, function (_, u, sf, pos) {
+      nd.nodeValue = txt.replace(/\{\{([^{}|]+)(?:\|(\d|h))?\}\}/g, function (_, u, sf, pos) {
         u = u.trim();
         if (Object.prototype.hasOwnProperty.call(tr.vis, u)) return tr.vis[u];
-        var f; try { f = tallTekst(regn(u, tr.v), +sf || mal.siffer); } catch (e) { return '?'; }
+        var f; try { var x = regn(u, tr.v); f = sf === 'h' ? String(Math.round(x)) : tallTekst(x, +sf || mal.siffer); } catch (e) { return '?'; }
         var foran = txt.slice(0, pos), iFormel = iSpan || (foran.split('\\(').length - foran.split('\\)').length) > 0 || (foran.split('\\[').length - foran.split('\\]').length) > 0;
         return f.indexOf('\\cdot') >= 0 && !iFormel ? '\\(' + f + '\\)' : f;
       });
