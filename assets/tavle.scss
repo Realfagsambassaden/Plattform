@@ -217,6 +217,20 @@ table { color: $chalk; }
 .kapittel .kap-nr { font: 900 1.6rem/1 $display-font; color: $neon; }
 .kapittel.arbeid .kap-nr { color: $dust; }
 .kapittel .kap-navn { font-weight: 700; font-size: 1.2rem; }
+/* Lærebok-nummerering (1 Mekanikk, 1.2 Kinematikk, 1.2.1 …) */
+.kap-nr, .tk-nr { color: $neon; font-weight: 700; margin-right: .15em; }
+.side-nr { color: $neon; opacity: .8; font-variant-numeric: tabular-nums; margin-right: .3em; }
+.kap-del a { color: inherit; text-decoration: none; }
+.niva-vist { font-size: .9rem; opacity: .85; }
+/* Begrepslenker og forhåndsvisning (assets/js/lenkeboks.js, verktoy/begrepslenker.py) */
+a.begrep { text-decoration: underline dotted; text-underline-offset: .2em; color: inherit; }
+a.begrep:hover { color: $neon; }
+.lenkeboks { position: absolute; z-index: 2000; max-width: min(26rem, calc(100vw - 16px)); padding: .8rem 1rem; border-radius: 10px;
+  background: $slate-2; color: $chalk; border: 1px solid mix($neon, $line, 45%); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); font-size: .92rem; line-height: 1.45; }
+.lenkeboks .lb-tittel { margin: 0 0 .35rem; font-weight: 700; color: $neon; }
+.lenkeboks .lb-tekst p { margin: 0 0 .4rem; }
+.lenkeboks .lb-mer { font-weight: 700; color: $neon; text-decoration: none; }
+.lenkeboks .lb-laster { margin: 0; opacity: .6; }
 .kapittel .kap-meta { font-size: .9rem; color: $dust; margin: .3rem 0 .2rem; }
 .kapittel ul { margin: .4rem 0 0; padding-left: 1.1rem; }
 .kapittel li { margin: .15rem 0; }

@@ -76,6 +76,11 @@ toc: false
         <h3>Kursene dine</h3>
         <p>Meld deg på et kurs med koden fra faglæreren, og se hvilke obligatoriske øvinger som er godkjent.</p>
       </a>
+      <a class="track live" href="../loyper/index.html">
+        <span class="status">Løyper</span>
+        <h3>Løyper for emner</h3>
+        <p>Ferdige leseveier gjennom lærebøkene for bestemte emner, for eksempel IFYA1000, IFYA1002 og TRES0312.</p>
+      </a>
       <a class="track live" href="../dekning.html">
         <span class="status">Klar</span>
         <h3>Dekker vi emnet ditt?</h3>

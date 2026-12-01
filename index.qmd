@@ -111,6 +111,7 @@ anchor-sections: false
   function vis(k, rull) {
     var p = document.getElementById('niva-' + k); if (!p) return;
     valgt = k;
+    try { localStorage.setItem('fh-niva', k); } catch (e) {}   // husk nivået: temasider og undertemasider bruker det
     if (bryter) bryter.dataset.pos = k;
     paneler.forEach(function (x) { x.hidden = x !== p; });
     document.querySelectorAll('.niva-knapper a').forEach(function (a) { a.classList.toggle('valgt', a.dataset.niva === k); a.setAttribute('aria-current', a.dataset.niva === k ? 'true' : 'false'); });
