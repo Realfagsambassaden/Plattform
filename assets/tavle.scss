@@ -231,6 +231,25 @@ a.begrep:hover { color: $neon; }
 .lenkeboks .lb-tekst p { margin: 0 0 .4rem; }
 .lenkeboks .lb-mer { font-weight: 700; color: $neon; text-decoration: none; }
 .lenkeboks .lb-laster { margin: 0; opacity: .6; }
+/* «Finn tema» (assets/js/finn-tema.js) */
+.finn-tema { position: fixed; inset: 0; z-index: 3000; background: rgba(0, 0, 0, .55); display: flex; justify-content: center; align-items: flex-start; padding: 8vh 1rem 1rem; }
+.finn-tema[hidden] { display: none; }
+.ft-boks { width: min(40rem, 100%); max-height: 80vh; display: flex; flex-direction: column; background: $slate-2; border: 1px solid mix($neon, $line, 45%); border-radius: 12px; padding: 1rem; color: $chalk; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+.ft-topp { display: flex; gap: .5rem; }
+.ft-sok { flex: 1; font-size: 1.05rem; padding: .6rem .8rem; border-radius: 8px; border: 1px solid $line; background: $slate; color: $chalk; }
+.ft-lukk { background: none; border: 0; color: $dust; font-size: 1.2rem; cursor: pointer; }
+.ft-liste { overflow-y: auto; margin-top: .6rem; }
+.ft-bokstav { margin: .8rem 0 .2rem; color: $neon; font-weight: 700; }
+.ft-treff { display: flex; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px dashed $line; color: $chalk; padding: .45rem .2rem; cursor: pointer; }
+.ft-treff:hover, .ft-treff:focus { background: rgba($neon, .08); }
+.ft-hvor { color: $dust; font-size: .85rem; text-align: right; }
+.ft-velg-tittel { font-size: 1.3rem; font-weight: 700; color: $neon; margin: 0 0 .3rem; }
+.ft-nivaer { display: flex; gap: .8rem; flex-wrap: wrap; margin: .8rem 0; }
+.ft-niva { padding: .7rem 1.2rem; border-radius: 8px; border: 2px solid mix($neon, $line, 60%); color: $chalk; text-decoration: none; font-weight: 700; }
+.ft-niva[data-nv="ingenior"] { border-color: $cyan; } .ft-niva[data-nv="fordypning"] { border-color: $orange; }
+.ft-niva.valgt { background: rgba($neon, .15); }
+.ft-hjelp { color: $dust; font-size: .85rem; }
+.ft-tilbake { background: none; border: 0; color: $neon; cursor: pointer; padding: 0; }
 .kapittel .kap-meta { font-size: .9rem; color: $dust; margin: .3rem 0 .2rem; }
 .kapittel ul { margin: .4rem 0 0; padding-left: 1.1rem; }
 .kapittel li { margin: .15rem 0; }
