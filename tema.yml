@@ -189,6 +189,7 @@ omrader:
           - { id: ladning, tittel: "Elektrisk ladning" }
           - { id: coulomb, tittel: "Coulombs lov" }
           - { id: felt, tittel: "Elektrisk felt" }
+          - { id: ladningsfordelinger, tittel: "Felt fra kontinuerlige ladningsfordelinger" }
           - { id: homogent-felt, tittel: "Ladning i homogent felt" }
           - { id: gauss, tittel: "Elektrisk fluks og Gauss' lov" }
       - id: elektrisk-potensial
@@ -227,6 +228,7 @@ omrader:
           - { id: ledere, tittel: "Felt fra og kraft mellom ledere" }
           - { id: ampere, tittel: "Ampères lov" }
           - { id: solenoide, tittel: "Spole og solenoide" }
+          - { id: materialer, tittel: "Magnetisme i materialer" }
       - id: induksjon
         tittel: "Elektromagnetisk induksjon"
         undertemaer:

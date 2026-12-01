@@ -54,6 +54,7 @@ kapitler:
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/02-coulombs-lov.qmd
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/03-elektrisk-felt.qmd
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04-felt-fra-flere-ladninger.qmd
+  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04b-kontinuerlige-ladningsfordelinger.qmd
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/05-ladning-i-homogent-felt.qmd
 - tittel: Elektrisk potensial
   sider:
@@ -85,6 +86,7 @@ kapitler:
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/02-kraft-mellom-ledere.qmd
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/03-amperes-lov.qmd
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/04-solenoide.qmd
+  - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/05-magnetisme-i-materialer.qmd
 - tittel: Elektromagnetisk induksjon
   sider:
   - ingeniorfysikk/kapitler/17-induksjon/01-faraday-og-lenz.qmd
