@@ -30,10 +30,10 @@ for o in omrader:
         e['undertemaer'] = list(e.get('undertemaer') or e.get('delemner') or []) + [{'id': 'oppgaver', 'tittel': 'Sammensatte oppgaver'}]
 NIVAER = [('forkurs', 'Forkurs'), ('ingenior', 'Ingeniør'), ('fordypning', 'Fordypning')]
 NIVA_NAVN = dict(NIVAER)
-# Nivået studenten har valgt (bryteren på forsiden eller nivået på siden de sist leste) ligger i localStorage «fh-niva».
-# Undertemasiden sender da rett videre til siden på det nivået; uten valg vises nivåene som før.
-VIDERE = """<script>(function(){try{var n=localStorage.getItem('fh-niva');if(!n||/[?&]alle=1/.test(location.search))return;
-var a=document.querySelectorAll('.dl-niva[data-nv="'+n+'"] a.dl-kort');if(a.length===1)location.replace(a[0].href);}catch(e){}})();</script>"""
+# Undertemasiden: finnes stoffet bare på ett nivå, sendes man rett dit. Ellers må man velge (Bens ønske 2. des. 2026);
+# lenker til undertemaer åpner en velg-nivå-boks (assets/js/finn-tema.js). Det sist valgte nivået («fh-niva») er uthevet.
+VIDERE = """<script>(function(){try{if(/[?&]alle=1/.test(location.search))return;
+var a=document.querySelectorAll('.dl-niva a.dl-kort');if(a.length===1)location.replace(a[0].href);}catch(e){}})();</script>"""
 # Temasiden: bare kolonnen for valgt nivå, med en lenke for å se alle.
 BARE_NIVA = """<script>(function(){try{var n=localStorage.getItem('fh-niva'),t=document.querySelector('.niva-tabell');if(!n||!t||!t.querySelector('th[data-nv="'+n+'"]'))return;
 t.querySelectorAll('[data-nv]').forEach(function(c){if(c.getAttribute('data-nv')!==n)c.hidden=true;});
@@ -318,7 +318,7 @@ for o in omrader:
             if not dss or d['id'] == 'oppgaver': continue
             nv = {}
             for x in dss: nv.setdefault(x['niva'] or 'annet', html(x['qmd']))
-            sok.append({'t': d['tittel'], 'hvor': f"{e['tittel']} · {o['tittel']}", 'nv': nv})
+            sok.append({'t': d['tittel'], 'hvor': f"{e['tittel']} · {o['tittel']}", 'nv': nv, 'u': f"/tema/{o['id']}/{e['id']}/{d['id']}.html"})
         sok.append({'t': e['tittel'], 'hvor': o['tittel'], 'nv': {'alle': f"/tema/{o['id']}/{e['id']}.html"}})
 _begrep = {}
 for f in fag_liste:

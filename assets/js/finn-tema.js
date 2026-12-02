@@ -1,9 +1,8 @@
-// «🔍 Finn tema» i toppmenyen (Bens beslutning 1. des. 2026): søkefelt og alfabetisk liste over undertemaer, temaer
+// «🔍 Finn tema» i toppmenyen og velg-nivå-boksen for lenker til undertemaer (Bens beslutning 1. des. 2026): søkefelt og alfabetisk liste over undertemaer, temaer
 // og begreper (tema-sok.json, laget av verktoy/tema.py). Finnes et tema på flere nivåer, velger man nivå i en boks;
 // nivået huskes («fh-niva») og kan byttes senere med bryteren øverst på siden.
 (function () {
   var knapp = document.getElementById('finn-tema-knapp') || document.querySelector('a[href$="tema/index.html#finn-tema"]');
-  if (!knapp) return;
   var sl = document.querySelector('script[src*="site_libs/"]'), rot = sl ? sl.getAttribute('src').split('site_libs/')[0] : '';
   var data = null, panel = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -49,7 +48,10 @@
       nv.map(function (k) { return '<a class="ft-niva' + (k === valgt ? ' valgt' : '') + '" data-nv="' + esc(k) + '" href="' + esc(url(x.nv[k])) + '">' + esc(nivaNavn(k)) + '</a>'; }).join('') +
       '</div><p class="ft-hjelp">Du kan alltid bytte nivå med bryteren øverst på siden.</p><button type="button" class="ft-tilbake">← Tilbake til søket</button>';
     b.querySelectorAll('.ft-niva').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('fh-niva', a.dataset.nv); } catch (e) {} }); });
+    b.querySelector('.ft-tilbake').textContent = '← Søk etter et annet tema';
     b.querySelector('.ft-tilbake').addEventListener('click', function () { panel.remove(); panel = null; apne(); });
+    var lk = document.createElement('button'); lk.type = 'button'; lk.className = 'ft-lukk ft-lukk-hjorne'; lk.setAttribute('aria-label', 'Lukk'); lk.textContent = '✕';
+    lk.addEventListener('click', lukk); b.insertBefore(lk, b.firstChild);
   }
   function apne() {
     if (!panel) lagPanel();
@@ -58,7 +60,23 @@
     hent().then(function () { if (panel.querySelector('.ft-sok')) tegn(); }).catch(function () { location.href = rot + 'tema/index.html'; });
   }
   function lukk() { if (panel) { panel.remove(); panel = null; } }
-  knapp.addEventListener('click', function (e) { e.preventDefault(); apne(); });
+  if (knapp) knapp.addEventListener('click', function (e) { e.preventDefault(); apne(); });
+  // Lenker til en undertemaside (sidemenyen, temasidene): ett nivå → rett dit; flere → velg nivå i en boks.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+    if (u.origin !== location.origin || !/\/tema\/[^/]+\/[^/]+\/[^/]+\.html$/.test(u.pathname)) return;
+    e.preventDefault();
+    hent().then(function (d) {
+      var x = d.liste.filter(function (y) { return y.u && u.pathname.slice(-y.u.length) === y.u; })[0];
+      if (!x) { location.href = a.href; return; }
+      var nv = Object.keys(x.nv);
+      if (nv.length === 1) { location.href = url(x.nv[nv[0]]); return; }
+      if (!panel) lagPanel();
+      panel.hidden = false; velg(x);
+    }).catch(function () { location.href = a.href; });
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lukk(); });
   if (location.hash === '#finn-tema') apne();
 })();
