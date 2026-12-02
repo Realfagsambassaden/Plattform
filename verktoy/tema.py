@@ -346,7 +346,9 @@ sok.sort(key=lambda x: x['t'].lower())
     'sider': side_info}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 # ---- sidemeny (én, etter temaer) og toppmeny
-sb = ['  sidebar:', '    - id: tema', '      title: "Temaer"', '      style: docked', '      collapse-level: 1', '      contents:', '        - tema/index.qmd']
+# Sidemenyen har to hoveddeler (Bens ønske 2. des. 2026): «Lærebøker» øverst og «Temaer» under, slik at en lærebok
+# aldri ser ut som et tema. Temadelen bygges først i sb og rykkes inn under «Temaer» til slutt.
+sb = []
 for o in omrader:
     if not antall(o): continue
     sb += [f'        - section: "{o["tittel"]}"', f'          href: tema/{o["id"]}/index.qmd', '          contents:']
@@ -360,6 +362,8 @@ for o in omrader:
         sb += [f'                - {s["qmd"]}' for s in ss if not s['undertema']]
 if uten_tema:
     sb += ['        - section: "Annet"', '          contents:'] + [f'            - {s}' for s, _, _ in uten_tema]
+tema_del = ['        - section: "Temaer"', '          href: tema/index.qmd', '          contents:'] + ['    ' + x for x in sb]
+sb = []
 # Lærebøkene i sidemenyen, nummerert som i boka (1 Mekanikk → 1.2 Kinematikk → 1.2.1 …). Løypene ligger under Min side
 # (Bens beslutning 1. des. 2026): Forkurs og Ingeniørfysikk er lærebøker, ikke løyper.
 if fag_liste:
@@ -386,6 +390,7 @@ if HAR_LARER: meny[meny.index('      - text: Lærebøker') + 2 + 2 * len(fag_lis
 
 yml = (P / '_quarto.yml').read_text(encoding='utf-8')
 yml = re.sub(r'\n# >>> fag-sidemeny.*?# <<< fag-sidemeny\n', '\n', yml, flags=re.S)
+sb = ['  sidebar:', '    - id: tema', '      title: "Innhold"', '      style: docked', '      collapse-level: 1', '      contents:'] + sb + tema_del
 yml = re.sub(r'  sidebar:\n(?:    +.*\n)*', '\n'.join(sb) + '\n', yml, count=1)
 yml = re.sub(r'    left:\n(?:      .*\n|        .*\n|          .*\n|            .*\n)*', '\n'.join(meny) + '\n', yml, count=1)
 (P / '_quarto.yml').write_text(yml, encoding='utf-8')
