@@ -133,8 +133,12 @@
            '<button type="button" class="nb-knapp" aria-expanded="false"' + (last ? ' disabled title="Dette stoffet finnes bare på nivået ' + esc(info.niva) + '"' : '') + ' aria-label="Nivå: ' + esc(info.niva) + (last ? ' (finnes bare på dette nivået)' : '. Bytt nivå') + '">' + knott('nb-liten') + '<span class="nb-navn">' + esc(info.niva) + '</span></button>' +
            '<span class="nb-panel" role="group" aria-label="Velg nivå">' + valg + knott('nb-stor') + '<span class="nb-tittel">NIVÅ</span></span></span>';
     }
-    if (info) h += '<span class="ll-tema"><span class="ll-merke">Tema</span><a href="' + info.temaUrl + '">' + esc(info.omrade) + ' › ' + esc(info.tema) + '</a>' +
-                   (info.undertema ? ' › <a href="' + info.undertemaUrl + '">' + esc(info.undertema) + '</a>' : '') + '</span>';
+    // Posisjon i læreboka (Bens beslutning 2. des. 2026: ingen temasider for studentene)
+    if (info && info.bok) {
+      var lenke = function (u, t) { return u ? '<a href="' + u + '">' + esc(t) + '</a>' : esc(t); };
+      h += '<span class="ll-tema"><span class="ll-merke">Lærebok</span>' + lenke(info.bokUrl, info.bok) +
+           (info.del ? ' › ' + lenke(info.delUrl, info.del) : '') + (info.kap ? ' › ' + lenke(info.kapUrl, info.kap) : '') + '</span>';
+    }
     if (L) {
       var k = L.sider.findIndex(function (s) { return s.url === sti; });
       h += '<span class="ll-loype"><a href="' + L.url + '"><span class="ll-merke">Løype</span>' + esc(L.tittel) + '</a> <span class="ll-pos">' + (k + 1) + ' av ' + L.sider.length + '</span>' +
