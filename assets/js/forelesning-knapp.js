@@ -3,7 +3,7 @@
 //    og «+ Legg til i forelesning» legger siden i forelesningen man holder på med.
 //  - Kapittelside (…/index.html): «▶ Hele kapittelet i forelesningsmodus».
 //  - Løypeside (loyper/<id>.html): en ▶-knapp ved hvert kapittel, med de sidene løypa har valgt.
-//  - «✏️ Rediger siden» åpner kildefila på GitHub (lenken settes av verktoy/fag.py).
+//  - «✏️ Rediger siden» (bare redaktører) åpner editoren med forhåndsvisning (assets/js/rediger.js).
 // Vises når man har vært på lærersiden i denne nettleseren, eller er logget inn som underviser/administrator.
 (function () {
   function erLarer() {
@@ -50,9 +50,17 @@
       var kilde = document.getElementById('kilde-fil');
       // «Rediger siden» bare på sider med faginnhold, ikke på kapittelsider (strukturen endres ikke her). Bens ønske 2. des. 2026.
       if (kilde && kilde.dataset.rediger && kapittel.indexOf(sti) >= 0) {
-        var r = document.createElement('a'); r.className = 'btn-chalk sekundar'; r.href = kilde.dataset.rediger; r.target = '_blank'; r.rel = 'noopener';
-        r.title = 'Åpner kildefila på GitHub. Endringen blir en egen gren og en PR som må merges før den vises her.';
-        r.textContent = '✏️ Rediger siden'; bar.appendChild(r);
+        // Bare redaktører (Bens ønske 2. des. 2026): admin eller e-post i REDAKTORER i hint-tjeneren. Åpner editoren
+        // med forhåndsvisning (assets/js/rediger.js); lagring blir en pull request i lærebokrepoet.
+        var gm = kilde.dataset.rediger.match(/github\.com\/([^/]+\/[^/]+)\/edit\/main\/(.+)$/);
+        var lastR = window.fhRediger ? Promise.resolve() : new Promise(function (ok) { var sc = document.createElement('script'); sc.src = R + 'assets/js/rediger.js'; sc.onload = ok; sc.onerror = ok; document.body.appendChild(sc); });
+        if (gm) lastR.then(function () { return window.fhRediger ? fhRediger.tilgang() : false; }).then(function (ok) {
+          if (!ok) return;
+          var r = document.createElement('button'); r.type = 'button'; r.className = 'btn-chalk sekundar';
+          r.title = 'Rediger med forhåndsvisning. Endringen blir et forslag (pull request) som må merges før den vises her.';
+          r.textContent = '✏️ Rediger siden'; bar.appendChild(r);
+          r.addEventListener('click', function () { fhRediger.apne(gm[1], decodeURIComponent(gm[2])); });
+        });
       }
       hode.appendChild(bar);
       var knapp = bar.querySelector('button'); if (!knapp) return;

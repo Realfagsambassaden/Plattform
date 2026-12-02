@@ -638,6 +638,9 @@ export default {
       if (sti.endsWith("/losning")) return await losningForLaerer(request, env, b, h);
       if (sti.endsWith("/gjennomsyn")) return await gjennomsynVarsel(request, env, b, h);
       if (sti.endsWith("/push-test")) return await pushTest(request, env, b, h);
+      if (sti.endsWith("/rediger/tilgang")) return json({ ok: !!(await redaktor(request, env)) }, 200, h);
+      if (sti.endsWith("/rediger/hent")) return await redigerHent(request, env, b, h);
+      if (sti.endsWith("/rediger/lagre")) return await redigerLagre(request, env, b, h);
       return await hint(request, env, b, h);
     } catch (e) {
       return json({ feil: e.brukermelding || "Tjenesten er midlertidig utilgjengelig. Prøv igjen om litt." }, e.status || 502, h);
@@ -1210,4 +1213,66 @@ async function spor(env, system, melding, maksTokens, bilde) {
   if (!r.ok) throw kiFeil(r.status);
   const d = await r.json();
   return (d.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+}
+
+
+// ---------------------------------------------------------------- redigering i nettleseren (Bens ønske 2. des. 2026)
+// «✏️ Rediger siden» på lærboksidene åpner en editor med forhåndsvisning (assets/js/rediger.js). Bare redaktører:
+// administratorer (min_rolle = admin) og e-postadressene i hemmeligheten REDAKTORER (kommaseparert).
+// Lagring blir en egen gren og en pull request i lærebokrepoet (hemmeligheten GITHUB_TOKEN: fin-kornet token med
+// «Contents» og «Pull requests» skrivetilgang til lærebokrepoene). Ingenting går rett til main.
+const REDIGERBARE_REPO = /^Realfagsambassaden\/[\w.-]+$/;
+async function redaktor(request, env) {
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const u = await innloggetBruker(request, env).catch(() => null);
+  if (!u) return null;
+  const rolle = await supabaseRpc(env, token, "min_rolle", {}).catch(() => "");
+  const liste = String(env.REDAKTORER || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  return rolle === "admin" || liste.includes(String(u.email || "").toLowerCase()) ? u : null;
+}
+function ghFil(b) {
+  const repo = String(b.repo || ""), fil = String(b.fil || "");
+  if (!REDIGERBARE_REPO.test(repo) || !/^[\w./-]+\.qmd$/.test(fil) || fil.includes("..") || !/(^|\/)kapitler\//.test(fil)) return null;
+  return { repo, fil };
+}
+async function gh(env, metode, sti, body) {
+  const r = await fetch(`https://api.github.com/${sti}`, {
+    method: metode, body: body ? JSON.stringify(body) : undefined,
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fysikkhjelp-redigering", "Content-Type": "application/json" },
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw feil(`GitHub svarte ${r.status}: ${d.message || "ukjent feil"}`, 502);
+  return d;
+}
+const b64ut = (s) => decodeURIComponent(escape(atob(String(s).replace(/\n/g, ""))));
+const b64inn = (s) => btoa(unescape(encodeURIComponent(s)));
+async function redigerHent(request, env, b, h) {
+  if (!(await redaktor(request, env))) return json({ feil: "Du har ikke redigeringstilgang." }, 403, h);
+  if (!env.GITHUB_TOKEN) return json({ feil: "Redigering er ikke satt opp ennå (mangler GITHUB_TOKEN)." }, 503, h);
+  const f = ghFil(b); if (!f) return json({ feil: "Ugyldig fil." }, 400, h);
+  const d = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=main`);
+  return json({ innhold: b64ut(d.content), sha: d.sha }, 200, h);
+}
+async function redigerLagre(request, env, b, h) {
+  const u = await redaktor(request, env);
+  if (!u) return json({ feil: "Du har ikke redigeringstilgang." }, 403, h);
+  if (!env.GITHUB_TOKEN) return json({ feil: "Redigering er ikke satt opp ennå (mangler GITHUB_TOKEN)." }, 503, h);
+  const f = ghFil(b); if (!f) return json({ feil: "Ugyldig fil." }, 400, h);
+  const innhold = String(b.innhold || "");
+  if (!innhold.trim() || innhold.length > 400000) return json({ feil: "Tomt eller for stort innhold." }, 400, h);
+  const melding = kort(b.melding || "Endring fra nettleseren", 120);
+  const main = await gh(env, "GET", `repos/${f.repo}/git/ref/heads/main`);
+  const gren = `rediger/${f.fil.split("/").pop().replace(/\.qmd$/, "")}-${Date.now().toString(36)}`;
+  await gh(env, "POST", `repos/${f.repo}/git/refs`, { ref: `refs/heads/${gren}`, sha: main.object.sha });
+  const naa = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${gren}`);
+  if (b.sha && b.sha !== naa.sha) return json({ feil: "Siden er endret av noen andre siden du åpnet den. Last siden på nytt og prøv igjen." }, 409, h);
+  await gh(env, "PUT", `repos/${f.repo}/contents/${f.fil}`, {
+    message: `${melding}\n\nRedigert i nettleseren av ${u.email || u.id}.`, content: b64inn(innhold), sha: naa.sha, branch: gren,
+  });
+  const pr = await gh(env, "POST", `repos/${f.repo}/pulls`, {
+    title: melding, head: gren, base: "main",
+    body: `Endring i \`${f.fil}\`, gjort med «Rediger siden» på nettstedet av ${u.email || u.id}.\n\nMerge for å publisere.`,
+  });
+  return json({ ok: true, pr: pr.html_url }, 200, h);
 }
