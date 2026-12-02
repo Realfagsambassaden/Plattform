@@ -33,7 +33,7 @@ NIVA_NAVN = dict(NIVAER)
 # Undertemasiden: finnes stoffet bare på ett nivå, sendes man rett dit. Ellers må man velge (Bens ønske 2. des. 2026);
 # lenker til undertemaer åpner en velg-nivå-boks (assets/js/finn-tema.js). Det sist valgte nivået («fh-niva») er uthevet.
 VIDERE = """<script>(function(){try{if(/[?&]alle=1/.test(location.search))return;
-var a=document.querySelectorAll('.dl-niva a.dl-kort');if(a.length===1)location.replace(a[0].href);}catch(e){}})();</script>"""
+var n=document.querySelectorAll('.dl-niva');if(n.length===1){var a=n[0].querySelector('a.dl-kort');if(a)location.replace(a.href);}}catch(e){}})();</script>"""
 # Temasiden: bare kolonnen for valgt nivå, med en lenke for å se alle.
 BARE_NIVA = """<script>(function(){try{var n=localStorage.getItem('fh-niva'),t=document.querySelector('.niva-tabell');if(!n||!t||!t.querySelector('th[data-nv="'+n+'"]'))return;
 t.querySelectorAll('[data-nv]').forEach(function(c){if(c.getAttribute('data-nv')!==n)c.hidden=true;});
@@ -167,18 +167,22 @@ def alias(o, e, under=None):
     return 'aliases: [' + ', '.join(f'"{x}"' for x in a) + ']'
 
 # tema/index.qmd
-q = ['---', 'title: "Temaer"', 'aliases: ["/emner/index.html"]', f'subtitle: "Alt stoffet på {NETTSTED}, ordnet etter tema. Velg et område og et tema, eller følg en løype."',
+# Temasidene er tatt bort for studentene (Bens beslutning 2. des. 2026): alt stoffet leses i lærebøkene. Denne oversikten
+# over alle temaene på tvers av nivåene ligger under «For lærere» i Lærebøker-menyen.
+q = ['---', 'title: "Oversikt over temaene"', 'aliases: ["/emner/index.html"]', f'subtitle: "For lærere: alt stoffet på {NETTSTED} ordnet etter tema, på tvers av lærebøkene og nivåene."',
      'toc: false', 'page-layout: full', '---', '', '```{=html}', '<div class="omrader">']
 for o in omrader:
     n = antall(o); live = n > 0
-    q.append(f'<div class="omrade{"" if live else " tomt"}">')
-    q.append(f'  <a class="omr-hode" href="{o["id"]}/index.html">')
+    q.append(f'<div class="omrade{"" if live else " tomt"}" id="{o["id"]}">')
+    q.append(f'  <a class="omr-hode" href="#{o["id"]}">')
     if o.get('bilde'): q.append(f'    <img src="../assets/img/tegninger/{o["bilde"]}.webp" alt="" loading="lazy">')
     q.append(f'    <span class="omr-navn">{o["tittel"]}</span>' + ('' if live else '<em class="pill off">kommer</em>') + '</a>')
     q.append(f'  <p class="omr-beskr">{o.get("beskrivelse", "")}</p><ul>')
     for e in o['temaer']:
         k = len(sider_per_tema[e['id']])
-        q.append(f'    <li><a href="{o["id"]}/{e["id"]}.html"' + ('' if k else ' class="tom"') + f'>{e["tittel"]}</a></li>')   # ingen antall (Bens ønske 2. des. 2026)
+        und = [d for d in e['undertemaer'] if any(x['undertema'] == d['id'] for x in sider_per_tema[e['id']])]
+        q.append(f'    <li><a href="{o["id"]}/{e["id"]}.html"' + ('' if k else ' class="tom"') + f'>{e["tittel"]}</a>'   # ingen antall (Bens ønske 2. des. 2026)
+                 + ('<ul>' + ''.join(f'<li><a href="{o["id"]}/{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a></li>' for d in und) + '</ul>' if und else '') + '</li>')
     q.append('  </ul>\n</div>')
 q += ['</div>', '```', '']
 (UT / 'index.qmd').write_text('\n'.join(q), encoding='utf-8')
@@ -192,54 +196,26 @@ def i_loyper(sti):
 
 for o in omrader:
     (UT / o['id']).mkdir(exist_ok=True)
-    # Områdesiden: samme struktur som sidemenyen (tema → undertemaer), med nivåene som finnes for hvert undertema
-    q = ['---', f'title: "{o["tittel"]}"', f'aliases: ["/emner/{o["id"]}/index.html"]', f'subtitle: "{o.get("beskrivelse", "")}"', 'toc: false', 'page-layout: full', '---', '',
-         '```{=html}', '<div class="tema-kort">']
-    for e in o['temaer']:
-        ss = sider_per_tema[e['id']]
-        q.append(f'<section class="ek{"" if ss else " tom"}"><h2><a href="{e["id"]}.html">{escape(e["tittel"])}</a>' + ('' if ss else ' <em class="pill off">kommer</em>') + '</h2>')
-        if ss:
-            q.append('<ul>')
-            for d in e['undertemaer']:
-                dss = [x for x in ss if x['undertema'] == d['id']]
-                if not dss: continue
-                nv = [(k, t) for k, t in NIVAER if any(x['niva'] == k for x in dss)]
-                # Ingen nivåmerker her (Bens beslutning 1. des. 2026): lenken går via undertemasiden, som sender deg rett
-                # til siden på nivået du har valgt med bryteren.
-                q.append(f'<li data-nivaer="{" ".join(k for k, t in nv)}"><a href="{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a></li>')
-            for x in ss:
-                if not x['undertema']: q.append(f'<li><a href="../../{x["qmd"].replace(".qmd", ".html")}">{escape(x["tittel"])}</a></li>')
-            q.append('</ul>')
-        q.append('</section>')
-    q += ['</div>', '```', '']
+    # Områdesiden finnes bare som videresending til oversikten (gamle lenker og søkemotorer).
+    q = ['---', f'title: "{o["tittel"]}"', f'aliases: ["/emner/{o["id"]}/index.html"]', 'toc: false', '---', '',
+         f'<meta http-equiv="refresh" content="0; url=../index.html#{o["id"]}">', '',
+         f'Siden er flyttet. [Gå til oversikten over temaene](../index.qmd#{o["id"]}).', '']
     (UT / o['id'] / 'index.qmd').write_text('\n'.join(q), encoding='utf-8')
     for e in o['temaer']:
         ss = sider_per_tema[e['id']]
+        # Temasiden er en velg-nivå-side: sidene om temaet i hver lærebok (ett nivå → rett dit).
         q = ['---', f'title: "{e["tittel"]}"', alias(o, e), f'subtitle: "{o["tittel"]}"', 'toc: false', '---', '']
-        tekst = P / 'tema-tekster' / f'{e["id"]}.md'
-        if tekst.exists(): q += [tekst.read_text(encoding='utf-8'), '']
         if ss:
-            q.append('Under ser du en oversikt over sidene som behandler temaet, ordnet etter undertema og nivå.\n')
-            nivaer = [(k, t) for k, t in NIVAER if any(x['niva'] == k for x in ss)]
-            if any(not x['niva'] for x in ss): nivaer.append((None, 'Annet'))
-            if len(nivaer) > 1 or len({x['kilde'] for x in ss}) > 1:
-                q.append('::: {.callout-tip title="Ser du flere sider om det samme?"}\n'
-                         'Det kan skyldes at de er tilpasset forskjellig nivå. Velg det nivået som passer deg: '
-                         '**Forkurs** (lite forkunnskap), **Ingeniør** (første år på ingeniør- og realfag) eller **Fordypning**.\n:::\n')
-            rader = [d for d in e['undertemaer'] if any(x['undertema'] == d['id'] for x in ss)]
-            if any(not x['undertema'] for x in ss): rader.append({'id': None, 'tittel': 'Andre sider'})
-            def celle(lst):
-                return ''.join(f'<a href="../../{x["qmd"].replace(".qmd", ".html")}">{escape(x["tittel"])}<span class="tema-kilde">{escape(x["kilde"])}</span></a>' for x in lst)
-            h = ['```{=html}', '<div class="niva-tabell-ramme"><table class="niva-tabell"><thead><tr><th>Undertema</th>'
-                 + ''.join(f'<th data-nv="{k}">{t}</th>' for k, t in nivaer) + '</tr></thead><tbody>']
-            for d in rader:
-                navn = f'<a class="dl-lenke" href="{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a>' if d['id'] else escape(d['tittel'])
-                h.append(f'<tr><th scope="row">{navn}</th>' + ''.join(
-                    f'<td data-niva="{t}" data-nv="{k}">' + celle([x for x in ss if x['undertema'] == d['id'] and x['niva'] == k]) + '</td>' for k, t in nivaer) + '</tr>')
-            h += ['</tbody></table></div>', BARE_NIVA, '```', '']
-            q += h
+            nvt = [(k, t) for k, t in NIVAER if any(x['niva'] == k for x in ss)] + ([(None, 'Annet')] if any(not x['niva'] for x in ss) else [])
+            if len(nvt) > 1: q.append('Temaet finnes i flere lærebøker. Velg nivået som passer deg.\n')
+            q += ['```{=html}', '<div class="dl-nivaer">']
+            for k, t in nvt:
+                q.append(f'<section class="dl-niva" data-nv="{k or ""}"><h2>{t}</h2>' + ''.join(
+                    f'<a class="dl-kort" href="../../{x["qmd"].replace(".qmd", ".html")}"><span class="dl-tittel">{escape(x["tittel"])}</span><span class="tema-kilde">{escape(x["kilde"])}</span></a>'
+                    for x in ss if x['niva'] == k) + '</section>')
+            q += ['</div>', VIDERE, '```', '']
         else:
-            q += ['::: {.callout-note title="Kommer"}', 'Vi har ikke stoff om dette temaet ennå. Har du forelesningsnotater du vil dele? [Donér dem her](https://realfagsambassaden.no/doner.html).', ':::', '']
+            q += ['::: {.callout-note title="Kommer"}', 'Vi har ikke stoff om dette temaet ennå.', ':::', '']
         (UT / o['id'] / f'{e["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
         # Én side per undertema: velg nivå
         for d in e['undertemaer']:
@@ -247,7 +223,7 @@ for o in omrader:
             if not dss: continue
             (UT / o['id'] / e['id']).mkdir(exist_ok=True)
             dq = ['---', f'title: "{d["tittel"]}"', alias(o, e, d['id']), f'subtitle: "{e["tittel"]} · {o["tittel"]}"', 'toc: false', '---', '',
-                  f'[← Til temaet {e["tittel"]}](../{e["id"]}.qmd){{.dl-tilbake}}', '']
+                  ]
             nv = [(k, t) for k, t in NIVAER if any(x['niva'] == k for x in dss)] + ([(None, 'Annet')] if any(not x['niva'] for x in dss) else [])
             if len(dss) > 1: dq.append('Stoffet finnes på flere nivåer. Velg det som passer deg.\n')
             dq += ['```{=html}', '<div class="dl-nivaer">']
@@ -271,6 +247,18 @@ q += ['</div>', '```', '']
 
 # loyper.json for forrige/neste og temalenke
 side_info = {}
+# Posisjon i læreboka for linja øverst på siden (Ingeniørfysikk › 1 Mekanikk › 1.2 Kinematikk)
+bok_pos = {}
+for f in fag_liste:
+    deler = {x: d for d in (f.get('deler') or []) for x in d['kapitler']}
+    for k in f['kapitler']:
+        d = deler.get(k['dir'])
+        kap_url = f'/{f["kortnavn"]}/kapitler/{k["dir"]}/index.html' if k.get('har_index') else None
+        for x in k['sider']:
+            bok_pos[f'{f["kortnavn"]}/kapitler/{k["dir"]}/{x["fil"]}'] = {
+                'bok': f['tittel'], 'bokUrl': f'/{f["kortnavn"]}/index.html',
+                'del': f'{d["nr"]} {d["tittel"]}' if d else None, 'delUrl': f'/{f["kortnavn"]}/del-{d["nr"]}.html' if d else None,
+                'kap': f'{k["nr"]} {k["tittel"]}', 'kapUrl': kap_url}
 for sti, eid in side_tema.items():
     o, e = tema_info[eid]
     side = next(x for x in sider_per_tema[eid] if x['qmd'] == sti)
@@ -279,7 +267,7 @@ for sti, eid in side_tema.items():
                   for x in sider_per_tema[eid] if dl and dl['id'] != 'oppgaver' and x['undertema'] == dl['id'] and x['qmd'] != sti]
     side_info[html(sti)] = {'tema': e['tittel'], 'temaUrl': f'/tema/{o["id"]}/{e["id"]}.html', 'omrade': o['tittel'],
                             'undertema': dl['tittel'] if dl else None,
-                            'undertemaUrl': f'/tema/{o["id"]}/{e["id"]}/{dl["id"]}.html' if dl else None, 'niva': NIVA_NAVN.get(side['niva'], ''), 'tvillinger': tvillinger}
+                            'undertemaUrl': f'/tema/{o["id"]}/{e["id"]}/{dl["id"]}.html' if dl else None, 'niva': NIVA_NAVN.get(side['niva'], ''), 'tvillinger': tvillinger, **bok_pos.get(sti, {})}
 # Undertema-id (tema/undertema) for hver side, brukt til «krever» på sammensatte oppgaver (assets/js/loype.js)
 side_ut = {}
 for sti, eid in side_tema.items():
@@ -388,7 +376,7 @@ for f in fag_liste:
 # «Finn tema» (Bens beslutning 1. des. 2026): søk og alfabetisk liste i stedet for en meny med områder.
 # assets/js/finn-tema.js åpner panelet; finnes temaet på flere nivåer, velger man nivå i en boks.
 meny += ['      - href: "tema/index.qmd#finn-tema"', '        text: "🔍 Finn tema"']
-if HAR_LARER: meny[meny.index('      - text: Lærebøker') + 2 + 2 * len(fag_liste):0] = ['          - text: "---"', '          - href: larer/index.qmd', '            text: "For lærere: design din forelesning"']
+if HAR_LARER: meny[meny.index('      - text: Lærebøker') + 2 + 2 * len(fag_liste):0] = ['          - text: "---"', '          - href: larer/index.qmd', '            text: "For lærere: design din forelesning"', '          - href: tema/index.qmd', '            text: "For lærere: oversikt over temaene"']
 
 yml = (P / '_quarto.yml').read_text(encoding='utf-8')
 yml = re.sub(r'\n# >>> fag-sidemeny.*?# <<< fag-sidemeny\n', '\n', yml, flags=re.S)
