@@ -166,10 +166,12 @@ def alias(o, e, under=None):
     a = [f'/emner/{x}/{hale}' for x in [o['id'], *(e.get('flyttet_fra') or [])]] + [f'/tema/{x}/{hale}' for x in (e.get('flyttet_fra') or [])]
     return 'aliases: [' + ', '.join(f'"{x}"' for x in a) + ']'
 
+# Nummer og lærebok for hver side (1.2.1, Ingeniørfysikk), til oversikten for lærere
+SIDE_NR = {f'{f["kortnavn"]}/kapitler/{k["dir"]}/{x["fil"]}': (x.get('nr', ''), f['tittel']) for f in fag_liste for k in f['kapitler'] for x in k['sider']}
 # tema/index.qmd
 # Temasidene er tatt bort for studentene (Bens beslutning 2. des. 2026): alt stoffet leses i lærebøkene. Denne oversikten
 # over alle temaene på tvers av nivåene ligger under «For lærere» i Lærebøker-menyen.
-q = ['---', 'title: "Oversikt over temaene"', 'aliases: ["/emner/index.html"]', f'subtitle: "For lærere: alt stoffet på {NETTSTED} ordnet etter tema, på tvers av lærebøkene og nivåene."',
+q = ['---', 'title: "Oversikt over temaene"', 'aliases: ["/emner/index.html"]', f'subtitle: "For lærere: et kart over hvor hvert tema står i lærebøkene. Alt innhold ligger i lærebøkene."',
      'toc: false', 'page-layout: full', '---', '', '```{=html}', '<div class="omrader">']
 for o in omrader:
     n = antall(o); live = n > 0
@@ -180,9 +182,15 @@ for o in omrader:
     q.append(f'  <p class="omr-beskr">{o.get("beskrivelse", "")}</p><ul>')
     for e in o['temaer']:
         k = len(sider_per_tema[e['id']])
-        und = [d for d in e['undertemaer'] if any(x['undertema'] == d['id'] for x in sider_per_tema[e['id']])]
-        q.append(f'    <li><a href="{o["id"]}/{e["id"]}.html"' + ('' if k else ' class="tom"') + f'>{e["tittel"]}</a>'   # ingen antall (Bens ønske 2. des. 2026)
-                 + ('<ul>' + ''.join(f'<li><a href="{o["id"]}/{e["id"]}/{d["id"]}.html">{escape(d["tittel"])}</a></li>' for d in und) + '</ul>' if und else '') + '</li>')
+        # Kart, ikke innhold (Bens beslutning 2. des. 2026): hvert undertema lenker rett til sidene i lærebøkene, med
+        # lærebok og nummer, så ingen kan være i tvil om hvilken lærebok de havner i.
+        ss_e = sider_per_tema[e['id']]
+        und = [d for d in e['undertemaer'] if any(x['undertema'] == d['id'] for x in ss_e)]
+        def sidelenke(x):
+            nr, bok = SIDE_NR.get(x['qmd'], ('', x['kilde']))
+            return f'<a class="ov-side" href="../{x["qmd"].replace(".qmd", ".html")}"><span class="ov-bok">{escape(bok)}</span> {nr} {escape(x["tittel"])}</a>'
+        q.append(f'    <li><span class="ov-tema{"" if k else " tom"}">{e["tittel"]}</span>'
+                 + ('<ul>' + ''.join(f'<li>{escape(d["tittel"])}' + ''.join(sidelenke(x) for x in ss_e if x['undertema'] == d['id']) + '</li>' for d in und) + '</ul>' if und else '') + '</li>')
     q.append('  </ul>\n</div>')
 q += ['</div>', '```', '']
 (UT / 'index.qmd').write_text('\n'.join(q), encoding='utf-8')
@@ -211,7 +219,7 @@ for o in omrader:
             q += ['```{=html}', '<div class="dl-nivaer">']
             for k, t in nvt:
                 q.append(f'<section class="dl-niva" data-nv="{k or ""}"><h2>{t}</h2>' + ''.join(
-                    f'<a class="dl-kort" href="../../{x["qmd"].replace(".qmd", ".html")}"><span class="dl-tittel">{escape(x["tittel"])}</span><span class="tema-kilde">{escape(x["kilde"])}</span></a>'
+                    f'<a class="dl-kort" href="../../{x["qmd"].replace(".qmd", ".html")}"><span class="dl-tittel">{SIDE_NR.get(x["qmd"], ("", ""))[0]} {escape(x["tittel"])}</span><span class="tema-kilde">Lærebok: {escape(x["kilde"])}</span></a>'
                     for x in ss if x['niva'] == k) + '</section>')
             q += ['</div>', VIDERE, '```', '']
         else:
@@ -229,7 +237,7 @@ for o in omrader:
             dq += ['```{=html}', '<div class="dl-nivaer">']
             for k, t in nv:
                 dq.append(f'<section class="dl-niva" data-nv="{k or ""}"><h2>{t}</h2>' + ''.join(
-                    f'<a class="dl-kort" href="../../../{x["qmd"].replace(".qmd", ".html")}"><span class="dl-tittel">{escape(x["tittel"])}</span><span class="tema-kilde">{escape(x["kilde"])}</span></a>'
+                    f'<a class="dl-kort" href="../../../{x["qmd"].replace(".qmd", ".html")}"><span class="dl-tittel">{SIDE_NR.get(x["qmd"], ("", ""))[0]} {escape(x["tittel"])}</span><span class="tema-kilde">Lærebok: {escape(x["kilde"])}</span></a>'
                     for x in dss if x['niva'] == k) + '</section>')
             dq += ['</div>', VIDERE, '```', '']
             (UT / o['id'] / e['id'] / f'{d["id"]}.qmd').write_text('\n'.join(dq), encoding='utf-8')
