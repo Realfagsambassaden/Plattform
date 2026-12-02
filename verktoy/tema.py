@@ -178,7 +178,7 @@ for o in omrader:
     q.append(f'  <p class="omr-beskr">{o.get("beskrivelse", "")}</p><ul>')
     for e in o['temaer']:
         k = len(sider_per_tema[e['id']])
-        q.append(f'    <li><a href="{o["id"]}/{e["id"]}.html"' + ('' if k else ' class="tom"') + f'>{e["tittel"]}</a>' + (f' <span class="ant">{k}</span>' if k else '') + '</li>')
+        q.append(f'    <li><a href="{o["id"]}/{e["id"]}.html"' + ('' if k else ' class="tom"') + f'>{e["tittel"]}</a></li>')   # ingen antall (Bens ønske 2. des. 2026)
     q.append('  </ul>\n</div>')
 q += ['</div>', '```', '']
 (UT / 'index.qmd').write_text('\n'.join(q), encoding='utf-8')
@@ -418,7 +418,7 @@ if indeks.exists() and nv_f.exists() and '<!-- >>> nivakort' in indeks.read_text
                        len(x['sider']), None) for x in bok['kapitler'] if x['sider']]
             for nr, tit, href, n, bilde in enheter:
                 h.append(f'          <a class="tk" href="{href}">' + (f'<img src="assets/img/tegninger/{bilde}.webp" alt="" loading="lazy">' if bilde else '')
-                         + f'<span class="tk-navn"><span class="tk-nr">{nr}</span> {escape(tit)}</span><span class="tk-ant">{n} side{"r" if n != 1 else ""}</span></a>')
+                         + f'<span class="tk-navn"><span class="tk-nr">{nr}</span> {escape(tit)}</span></a>')
             h.append('        </div>')
             h.append(f'        <p class="niva-forkl"><a href="tema/index.html">Eller se alle temaer på tvers av lærebøkene →</a></p>')
             h.append('      </div>')
@@ -431,7 +431,7 @@ if indeks.exists() and nv_f.exists() and '<!-- >>> nivakort' in indeks.read_text
                 h.append(f'          <a class="tk{"" if n else " tom"}" href="tema/{o["id"]}/index.html">'
                          + (f'<img src="assets/img/tegninger/{o["bilde"]}.webp" alt="" loading="lazy">' if o.get('bilde') else '')
                          + f'<span class="tk-navn">{escape(o["tittel"])}</span>'
-                         + (f'<span class="tk-ant">{n} side{"r" if n != 1 else ""}</span>' if n else '<span class="tk-ant">kommer</span>') + '</a>')
+                         + ('' if n else '<span class="tk-ant">kommer</span>') + '</a>')
             h.append('        </div>')
         elif not bok:
             h.append('        <p class="niva-tom">Kommer snart.</p>')
