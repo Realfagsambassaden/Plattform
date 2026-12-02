@@ -16,7 +16,8 @@
   var main = document.querySelector('main#quarto-document-content'); var hode = main && main.querySelector('#title-block-header');
   if (!hode || /\/larer\//.test(location.pathname)) return;
   var R = (function () { var s = document.querySelector('script[src*="site_libs/"]'); return s ? s.getAttribute('src').split('site_libs/')[0] : ''; })();
-  var sti = location.pathname.replace(/\/$/, '/index.html');
+  // Nettstedet viser adresser uten «.html» (Cloudflare), men innhold.json har «.html»
+  var sti = location.pathname.replace(/\/$/, '/index.html').replace(/(\/[^/.]+)$/, '$1.html');
   function lenke(sider, s) { return R + 'larer/forelesning.html#sider=' + sider.map(encodeURIComponent).join(',') + (s ? '&s=' + s : ''); }
   function abs(h) { return new URL(h, location.href).pathname; }
 
@@ -47,7 +48,8 @@
         bar.innerHTML = '<a class="btn-chalk sekundar" href="' + lenke(kapittel) + '">▶ Hele kapittelet i forelesningsmodus</a>';
       } else return;
       var kilde = document.getElementById('kilde-fil');
-      if (kilde && kilde.dataset.rediger) {
+      // «Rediger siden» bare på sider med faginnhold, ikke på kapittelsider (strukturen endres ikke her). Bens ønske 2. des. 2026.
+      if (kilde && kilde.dataset.rediger && kapittel.indexOf(sti) >= 0) {
         var r = document.createElement('a'); r.className = 'btn-chalk sekundar'; r.href = kilde.dataset.rediger; r.target = '_blank'; r.rel = 'noopener';
         r.title = 'Åpner kildefila på GitHub. Endringen blir en egen gren og en PR som må merges før den vises her.';
         r.textContent = '✏️ Rediger siden'; bar.appendChild(r);

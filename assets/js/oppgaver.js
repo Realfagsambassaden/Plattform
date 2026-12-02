@@ -46,6 +46,8 @@
     return laerer;
   }
   var LOS_API = API.replace(/\/hint\/?$/, '/losning');
+  // Oppgave-id-ene bruker adressen med «.html», som i løsningsforslagene (nettstedet viser den uten).
+  var SIDE = location.pathname.replace(/\/$/, '/index.html').replace(/(\/[^/.]+)$/, '$1.html');
 
   // ---------------------------------------------------------------- oppgavemaler med varierende tall
   var KONST = { g: 9.81, ke: 8.99e9, eps0: 8.85e-12, mu0: 4e-7 * Math.PI, qe: 1.602e-19, me: 9.11e-31, mp: 1.673e-27, c: 3.00e8, G: 6.67e-11, kB: 1.38e-23, NA: 6.022e23, Rg: 8.314, h: 6.626e-34, sigma: 5.67e-8 };
@@ -144,7 +146,7 @@
     var mal; try { mal = lesMal(opp); } catch (e) { console.warn('Oppgavemal', e.message); return; }
     if (!mal) return;
     tilbakeTeX(opp);
-    var m = { opp: opp, mal: mal, id: location.pathname + '#' + i };
+    var m = { opp: opp, mal: mal, id: SIDE + '#' + i };
     MALER.push(m); fyllMal(m);
   });
   function fyllMal(m) {
@@ -161,7 +163,7 @@
   }
 
   document.querySelectorAll('div.oppgave').forEach(function (opp, i) {
-    var oppId = location.pathname + '#' + i;
+    var oppId = SIDE + '#' + i;
     var malen = MALER.filter(function (m) { return m.opp === opp; })[0];
     // Gammelt oppsett med løsning i læreboka vises som før; nytt oppsett har bare fasit.
     var los = opp.querySelector(':scope > .losning') || opp.querySelector(':scope > .fasit');
@@ -189,7 +191,7 @@
                         (los ? '<button type="button" class="vis" aria-expanded="false">' + (erFasit ? 'Vis svar' : 'Vis løsning') + '</button>' : '') +
                         '<button type="button" class="laerer-los" hidden>Løsningsforslag (lærer)</button>' +
                         // Skann: ta bilde av den håndskrevne løsningen i studieappen, som henter oppgaven og løsningsforslaget fra oppgaver.json
-                        '<a class="skann" href="/studie/index.html#skann=' + encodeURIComponent(location.pathname + '#' + i) + '">📷 Skann løsningen din</a>';
+                        '<a class="skann" href="/studie/index.html#skann=' + encodeURIComponent(SIDE + '#' + i) + '">📷 Skann løsningen din</a>';
     var panel = document.createElement('div');
     panel.className = 'hint-panel'; panel.hidden = true;
     var id = 'forsok-' + (i + 1);
