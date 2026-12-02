@@ -502,17 +502,17 @@ filer:
     dato: '2026-12-01'
     versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/01-indre-energi-varme-og-temperatur.qmd:
-    blob: a5333d8dc461004815fc1280e71ea96f9b01a9e9
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 79113b2dc159d0d7e3e8ece25fb5632b84f0408c
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/02-faseoverganger.qmd:
-    blob: 84198ef2d38262da515c3f8eb6c72804d6e38659
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 75aceda4f9544917139ed12ee99070a56bf3680a
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/03-kalorimetri.qmd:
-    blob: f247bbd725db469168a1188dd373916fb8086574
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 546240e8c4bf59b337d136a951e4234dfc6256b2
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/04-termodynamikkens-1-lov.qmd:
     blob: 02e83f4f465de663211580797bf2c10c5adbdd10
     dato: '2026-11-26'
@@ -522,29 +522,29 @@ filer:
     dato: '2026-11-25'
     versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/06-tilstandslikningen-for-idealgass.qmd:
-    blob: c520aef1663c213ffed266b21275bf08cc2b93c9
-    dato: '2026-11-18'
-    versjon: 2
+    blob: ecc31a0c81fc0ecc6f2f019d760b6d9a9ccf942f
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/07-prosesstyper-og-pv-diagram.qmd:
     blob: b54bcd2712fcecfd69f8ae3c140c157c5dd4794b
     dato: '2026-11-26'
     versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/08-termodynamikkens-2-lov.qmd:
-    blob: f761dd8cd4e09218a5a8fdba86af2bb86b403d72
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 45cfaa7fea110d3cc55f7fbebae97f6037f53e58
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/09-varmetransport.qmd:
-    blob: 8e3d34946c8a5a1b7003c3b8f054f78e9f43bdcd
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 297311161bc7b2a28e060026a0feeaa137f8256e
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/10-ekstraoppgaver.qmd:
-    blob: 5f2a96de9cee2a309be85228129a91cb0ce3ef53
-    dato: '2026-11-18'
-    versjon: 2
+    blob: c0129aeaf11813eda2dd9f0cd42a12b99d053ded
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/09-termofysikk/index.qmd:
-    blob: ceeb8e2e3ecdb7d1cf5371e5d4550d7335a87250
-    dato: '2026-11-18'
-    versjon: 2
+    blob: 80ddad71a1b588cfffb25c131123ab532b27aeaa
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/10-bolger-og-straling/01-bolger.qmd:
     blob: c1ae53cedbbbab5bed03ad3109bed391550435fb
     dato: '2026-11-27'
@@ -563,8 +563,8 @@ filer:
     versjon: 3
   fysikk-forkurs/kapitler/10-bolger-og-straling/index.qmd:
     blob: 90e72ba6b8bb599f7ff2ac3207ea5cd47569fceb
-    dato: '2026-11-18'
-    versjon: 2
+    dato: '2026-12-02'
+    versjon: 3
   fysikk-forkurs/kapitler/11-elektrisitet/01-begreper.qmd:
     blob: b5c6bc2c3dabc449bea033503b889bf33999d98c
     dato: '2026-11-12'
@@ -941,6 +941,10 @@ filer:
     blob: d99af927bbcc74c1a1ee39f28993cd6bde962261
     dato: '2026-11-20'
     versjon: 3
+  ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04b-kontinuerlige-ladningsfordelinger.qmd:
+    blob: 272bda9ce4af0f2de8094d308f623791ed4a7d15
+    dato: '2026-12-02'
+    versjon: 3
   ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/05-ladning-i-homogent-felt.qmd:
     blob: e9ddfbd5874ff26bd70c3f42509c3d9c8face193
     dato: '2026-11-20'
@@ -1048,6 +1052,10 @@ filer:
   ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/04-solenoide.qmd:
     blob: b6521cba5c8eee49b8ceb466901026fd46c155b1
     dato: '2026-11-21'
+    versjon: 3
+  ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/05-magnetisme-i-materialer.qmd:
+    blob: 569df603fc005355fb23594b91a4bc983a4e94f3
+    dato: '2026-12-02'
     versjon: 3
   ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/index.qmd:
     blob: b5dd9febaa24e1fc11de648f8eb947b5c466dc81
