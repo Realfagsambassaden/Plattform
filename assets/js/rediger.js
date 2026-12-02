@@ -1,8 +1,8 @@
 // Redigering i nettleseren med forhåndsvisning (Bens ønske 2. des. 2026). Bare for redaktører: administratorer og
 // e-postene i REDAKTORER i hint-tjeneren. Lastes av forelesning-knapp.js når «✏️ Rediger siden» trykkes.
 // Venstre: kildeteksten (Quarto-markdown) hentet fra lærebokrepoet. Høyre: forhåndsvisning som oppdateres mens du skriver
-// (tilnærmet: bokser, formler og bilder vises, men ikke alt Quarto gjør). «Send forslag» lager en gren og en pull request
-// i lærebokrepoet; endringen vises på nettstedet når den er merget.
+// (tilnærmet: bokser, formler og bilder vises, men ikke alt Quarto gjør). «Lagre i utkastet» legger endringen i redaktørens
+// samle-PR i lærebokrepoet (én per redaktør og repo); alt publiseres samlet når den er merget.
 (function () {
   var API = ((document.querySelector('meta[name="fysikkhjelp-hint-api"]') || {}).content || '').replace(/\/hint\/?$/, '');
   function token() {
@@ -55,8 +55,8 @@
   function apne(repo, fil) {
     var o = document.createElement('div'); o.className = 'rd-overlegg';
     o.innerHTML = '<div class="rd-topp"><strong>✏️ Rediger siden</strong><span class="rd-fil">' + esc(fil) + '</span>' +
-      '<input class="rd-melding" type="text" maxlength="120" placeholder="Hva har du endret? (blir tittelen på forslaget)">' +
-      '<button type="button" class="btn-chalk rd-send" disabled>Send forslag</button><button type="button" class="btn-chalk sekundar rd-lukk">Lukk</button></div>' +
+      '<input class="rd-melding" type="text" maxlength="120" placeholder="Hva har du endret? (kort)">' +
+      '<button type="button" class="btn-chalk rd-send" disabled>Lagre i utkastet</button><button type="button" class="btn-chalk sekundar rd-lukk">Lukk</button></div>' +
       '<p class="rd-status">Henter siden …</p>' +
       '<div class="rd-felt"><textarea class="rd-kilde" spellcheck="true" disabled></textarea><div class="rd-forhand"></div></div>';
     document.body.appendChild(o); document.documentElement.classList.add('rd-aapen');
@@ -74,15 +74,18 @@
     o.querySelector('.rd-lukk').addEventListener('click', lukk);
     Promise.all([post('/rediger/hent', { repo: repo, fil: fil }), lastMarked()]).then(function (r) {
       sha = r[0].sha; original = kilde.value = r[0].innhold; kilde.disabled = false;
-      status.textContent = 'Endringene blir et forslag (pull request) som må merges før de vises på nettstedet.';
+      var ut = r[0].utkast;
+      status.innerHTML = ut
+        ? 'Du har et åpent utkast (<a href="' + esc(ut.url) + '" target="_blank" rel="noopener">forslag #' + ut.nr + '</a>). Teksten her har med endringene dine som ikke er publisert ennå. Nye endringer legges i det samme utkastet.'
+        : 'Endringene samles i ett utkast (en pull request) til du merger det. Du kan lagre mange ganger og på flere sider før du publiserer.';
       oppdater();
     }).catch(function (e) { status.textContent = '⚠️ ' + e.message; });
     send.addEventListener('click', function () {
       send.disabled = true; status.textContent = 'Sender …';
       post('/rediger/lagre', { repo: repo, fil: fil, sha: sha, innhold: kilde.value, melding: o.querySelector('.rd-melding').value.trim() || 'Endring fra nettleseren' })
         .then(function (d) {
-          original = kilde.value;
-          status.innerHTML = '✓ Forslaget er sendt. <a href="' + esc(d.pr) + '" target="_blank" rel="noopener">Se og merge det på GitHub</a>. Siden oppdateres her når det er merget.';
+          original = kilde.value; if (d.sha) sha = d.sha; o.querySelector('.rd-melding').value = '';
+          status.innerHTML = '✓ Lagret i utkastet ditt (<a href="' + esc(d.pr) + '" target="_blank" rel="noopener">forslag #' + d.nr + '</a>). Fortsett gjerne her eller på andre sider; alt samles der. Merge det på GitHub når du vil publisere.';
         }).catch(function (e) { status.textContent = '⚠️ ' + e.message; send.disabled = false; });
     });
   }

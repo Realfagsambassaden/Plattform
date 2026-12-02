@@ -1247,12 +1247,27 @@ async function gh(env, metode, sti, body) {
 }
 const b64ut = (s) => decodeURIComponent(escape(atob(String(s).replace(/\n/g, ""))));
 const b64inn = (s) => btoa(unescape(encodeURIComponent(s)));
+// Alle endringer en redaktør gjør i ett lærebokrepo samles i én gren og én pull request («utkastet»), helt til den er
+// merget (Bens ønske 2. des. 2026). Neste lagring etter merge lager en ny gren.
+const redGren = (u) => `rediger/${String(u.email || u.id).split("@")[0].toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 30)}`;
+async function utkast(env, repo, u) {
+  const gren = redGren(u);
+  const finnes = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${gren}`, {
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fysikkhjelp-redigering" } });
+  if (!finnes.ok) return { gren, finnes: false, pr: null };
+  const prs = await gh(env, "GET", `repos/${repo}/pulls?state=open&head=${repo.split("/")[0]}:${encodeURIComponent(gren)}`);
+  return { gren, finnes: true, pr: prs[0] || null };
+}
 async function redigerHent(request, env, b, h) {
-  if (!(await redaktor(request, env))) return json({ feil: "Du har ikke redigeringstilgang." }, 403, h);
+  const u = await redaktor(request, env);
+  if (!u) return json({ feil: "Du har ikke redigeringstilgang." }, 403, h);
   if (!env.GITHUB_TOKEN) return json({ feil: "Redigering er ikke satt opp ennå (mangler GITHUB_TOKEN)." }, 503, h);
   const f = ghFil(b); if (!f) return json({ feil: "Ugyldig fil." }, 400, h);
-  const d = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=main`);
-  return json({ innhold: b64ut(d.content), sha: d.sha }, 200, h);
+  const ut = await utkast(env, f.repo, u);
+  // Har du et åpent utkast, fortsetter du der (også med endringer som ikke er merget ennå).
+  const ref = ut.finnes && ut.pr ? ut.gren : "main";
+  const d = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${encodeURIComponent(ref)}`);
+  return json({ innhold: b64ut(d.content), sha: d.sha, utkast: ut.pr ? { url: ut.pr.html_url, nr: ut.pr.number, endringer: ut.pr.commits || null } : null }, 200, h);
 }
 async function redigerLagre(request, env, b, h) {
   const u = await redaktor(request, env);
@@ -1261,18 +1276,25 @@ async function redigerLagre(request, env, b, h) {
   const f = ghFil(b); if (!f) return json({ feil: "Ugyldig fil." }, 400, h);
   const innhold = String(b.innhold || "");
   if (!innhold.trim() || innhold.length > 400000) return json({ feil: "Tomt eller for stort innhold." }, 400, h);
-  const melding = kort(b.melding || "Endring fra nettleseren", 120);
-  const main = await gh(env, "GET", `repos/${f.repo}/git/ref/heads/main`);
-  const gren = `rediger/${f.fil.split("/").pop().replace(/\.qmd$/, "")}-${Date.now().toString(36)}`;
-  await gh(env, "POST", `repos/${f.repo}/git/refs`, { ref: `refs/heads/${gren}`, sha: main.object.sha });
-  const naa = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${gren}`);
-  if (b.sha && b.sha !== naa.sha) return json({ feil: "Siden er endret av noen andre siden du åpnet den. Last siden på nytt og prøv igjen." }, 409, h);
-  await gh(env, "PUT", `repos/${f.repo}/contents/${f.fil}`, {
-    message: `${melding}\n\nRedigert i nettleseren av ${u.email || u.id}.`, content: b64inn(innhold), sha: naa.sha, branch: gren,
+  const melding = kort(b.melding || `Endring i ${f.fil.split("/").pop()}`, 120);
+  let ut = await utkast(env, f.repo, u);
+  if (ut.finnes && !ut.pr) {   // grenen er merget eller lukket: start på nytt fra main
+    await gh(env, "DELETE", `repos/${f.repo}/git/refs/heads/${ut.gren}`).catch(() => {});
+    ut = { gren: ut.gren, finnes: false, pr: null };
+  }
+  if (!ut.finnes) {
+    const main = await gh(env, "GET", `repos/${f.repo}/git/ref/heads/main`);
+    await gh(env, "POST", `repos/${f.repo}/git/refs`, { ref: `refs/heads/${ut.gren}`, sha: main.object.sha });
+  }
+  const naa = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${encodeURIComponent(ut.gren)}`);
+  if (b.sha && b.sha !== naa.sha) return json({ feil: "Siden er endret et annet sted siden du åpnet den. Last siden på nytt og prøv igjen." }, 409, h);
+  const lagret = await gh(env, "PUT", `repos/${f.repo}/contents/${f.fil}`, {
+    message: `${melding}\n\nRedigert i nettleseren av ${u.email || u.id}.`, content: b64inn(innhold), sha: naa.sha, branch: ut.gren,
   });
-  const pr = await gh(env, "POST", `repos/${f.repo}/pulls`, {
-    title: melding, head: gren, base: "main",
-    body: `Endring i \`${f.fil}\`, gjort med «Rediger siden» på nettstedet av ${u.email || u.id}.\n\nMerge for å publisere.`,
+  let pr = ut.pr;
+  if (!pr) pr = await gh(env, "POST", `repos/${f.repo}/pulls`, {
+    title: `Redigering i nettleseren (${u.email || u.id})`, head: ut.gren, base: "main",
+    body: `Endringer gjort med «Rediger siden» på nettstedet av ${u.email || u.id}. Nye endringer legges til her helt til PR-en er merget.\n\nMerge for å publisere alt samlet.`,
   });
-  return json({ ok: true, pr: pr.html_url }, 200, h);
+  return json({ ok: true, pr: pr.html_url, nr: pr.number, sha: lagret.content && lagret.content.sha }, 200, h);
 }
