@@ -249,6 +249,8 @@ a.begrep:hover { color: $neon; }
 .ft-niva[data-nv="ingenior"] { border-color: $cyan; } .ft-niva[data-nv="fordypning"] { border-color: $orange; }
 .ft-niva.valgt { background: rgba($neon, .15); }
 .ft-hjelp { color: $dust; font-size: .85rem; }
+.ft-lukk-hjorne { float: right; }
+.niva-bryter.last .nb-knapp { cursor: default; opacity: .6; }
 .ft-tilbake { background: none; border: 0; color: $neon; cursor: pointer; padding: 0; }
 .kapittel .kap-meta { font-size: .9rem; color: $dust; margin: .3rem 0 .2rem; }
 .kapittel ul { margin: .4rem 0 0; padding-left: 1.1rem; }
