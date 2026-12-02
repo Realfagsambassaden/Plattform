@@ -346,8 +346,7 @@ sok.sort(key=lambda x: x['t'].lower())
     'sider': side_info}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 # ---- sidemeny (én, etter temaer) og toppmeny
-# Sidemenyen har to hoveddeler (Bens ønske 2. des. 2026): «Lærebøker» øverst og «Temaer» under, slik at en lærebok
-# aldri ser ut som et tema. Temadelen bygges først i sb og rykkes inn under «Temaer» til slutt.
+# Temadelen (tema_del) brukes ikke lenger i sidemenyen, men bygges fortsatt (lett å ta inn igjen).
 sb = []
 for o in omrader:
     if not antall(o): continue
@@ -390,7 +389,8 @@ if HAR_LARER: meny[meny.index('      - text: Lærebøker') + 2 + 2 * len(fag_lis
 
 yml = (P / '_quarto.yml').read_text(encoding='utf-8')
 yml = re.sub(r'\n# >>> fag-sidemeny.*?# <<< fag-sidemeny\n', '\n', yml, flags=re.S)
-sb = ['  sidebar:', '    - id: tema', '      title: "Innhold"', '      style: docked', '      collapse-level: 1', '      contents:'] + sb + tema_del
+# Bare lærebøkene i sidemenyen (Bens beslutning 2. des. 2026): temaene finner man med «🔍 Finn tema».
+sb = ['  sidebar:', '    - id: tema', '      title: "Lærebøker"', '      style: docked', '      collapse-level: 1', '      contents:'] + [x[4:] for x in sb if x not in ('        - section: "Lærebøker"', '          contents:')]
 yml = re.sub(r'  sidebar:\n(?:    +.*\n)*', '\n'.join(sb) + '\n', yml, count=1)
 yml = re.sub(r'    left:\n(?:      .*\n|        .*\n|          .*\n|            .*\n)*', '\n'.join(meny) + '\n', yml, count=1)
 (P / '_quarto.yml').write_text(yml, encoding='utf-8')
