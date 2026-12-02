@@ -222,6 +222,10 @@ table { color: $chalk; }
 .side-nr { color: $neon; opacity: .8; font-variant-numeric: tabular-nums; margin-right: .3em; }
 .kap-del a { color: inherit; text-decoration: none; }
 .niva-vist { font-size: .9rem; opacity: .85; }
+/* Oversikt over temaene (kart for lærere) */
+.ov-side { display: block; font-size: .88rem; margin: .1rem 0 .1rem .6rem; }
+.ov-bok { color: $dust; font-size: .8rem; margin-right: .3em; }
+.ov-tema { font-weight: 700; }
 /* Begrepslenker og forhåndsvisning (assets/js/lenkeboks.js, verktoy/begrepslenker.py) */
 a.begrep { text-decoration: underline dotted; text-underline-offset: .2em; color: inherit; }
 a.begrep:hover { color: $neon; }
