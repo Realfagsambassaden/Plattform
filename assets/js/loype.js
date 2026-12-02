@@ -127,8 +127,10 @@
         return t ? '<a class="nb-valg" href="' + t.url + '" data-niva="' + n[0] + '" data-nv="' + n[0] + '" title="' + esc(t.tittel + ' (' + t.kilde + ')') + '">' + n[1] + '</a>'
                  : '<span class="nb-valg mangler" data-niva="' + n[0] + '" data-nv="' + n[0] + '" title="Dette temaet finnes ikke på nivået ' + n[1] + ' ennå">' + n[1] + '</span>';
       }).join('');
-      h += '<span class="niva-bryter" data-pos="' + hn + '" data-nv="' + hn + '">' +
-           '<button type="button" class="nb-knapp" aria-expanded="false" aria-label="Nivå: ' + esc(info.niva) + '. Bytt nivå">' + knott('nb-liten') + '<span class="nb-navn">' + esc(info.niva) + '</span></button>' +
+      // Finnes stoffet bare på dette nivået, er bryteren låst (Bens ønske 2. des. 2026).
+      var last = !tv.some(function (x) { return nvId(x.niva) && nvId(x.niva) !== hn; });
+      h += '<span class="niva-bryter' + (last ? ' last' : '') + '" data-pos="' + hn + '" data-nv="' + hn + '">' +
+           '<button type="button" class="nb-knapp" aria-expanded="false"' + (last ? ' disabled title="Dette stoffet finnes bare på nivået ' + esc(info.niva) + '"' : '') + ' aria-label="Nivå: ' + esc(info.niva) + (last ? ' (finnes bare på dette nivået)' : '. Bytt nivå') + '">' + knott('nb-liten') + '<span class="nb-navn">' + esc(info.niva) + '</span></button>' +
            '<span class="nb-panel" role="group" aria-label="Velg nivå">' + valg + knott('nb-stor') + '<span class="nb-tittel">NIVÅ</span></span></span>';
     }
     if (info) h += '<span class="ll-tema"><span class="ll-merke">Tema</span><a href="' + info.temaUrl + '">' + esc(info.omrade) + ' › ' + esc(info.tema) + '</a>' +
