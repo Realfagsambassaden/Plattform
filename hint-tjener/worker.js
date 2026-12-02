@@ -641,6 +641,7 @@ export default {
       if (sti.endsWith("/rediger/tilgang")) return json({ ok: !!(await redaktor(request, env)) }, 200, h);
       if (sti.endsWith("/rediger/hent")) return await redigerHent(request, env, b, h);
       if (sti.endsWith("/rediger/lagre")) return await redigerLagre(request, env, b, h);
+      if (sti.endsWith("/rediger/send")) return await redigerSend(request, env, b, h);
       return await hint(request, env, b, h);
     } catch (e) {
       return json({ feil: e.brukermelding || "Tjenesten er midlertidig utilgjengelig. Prøv igjen om litt." }, e.status || 502, h);
@@ -1247,27 +1248,32 @@ async function gh(env, metode, sti, body) {
 }
 const b64ut = (s) => decodeURIComponent(escape(atob(String(s).replace(/\n/g, ""))));
 const b64inn = (s) => btoa(unescape(encodeURIComponent(s)));
-// Alle endringer en redaktør gjør i ett lærebokrepo samles i én gren og én pull request («utkastet»), helt til den er
-// merget (Bens ønske 2. des. 2026). Neste lagring etter merge lager en ny gren.
+// «Lagre utkast» (Ctrl/Cmd+S) legger endringen i redaktørens egen gren i lærebokrepoet («utkastet», én per redaktør og
+// repo). «Send forslag» lager én pull request av alt som er lagret. Nye lagringer etter at forslaget er sendt, legges i
+// samme PR til den er merget; deretter starter neste lagring et nytt utkast fra main. (Bens ønske 2. des. 2026.)
 const redGren = (u) => `rediger/${String(u.email || u.id).split("@")[0].toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 30)}`;
 async function utkast(env, repo, u) {
   const gren = redGren(u);
-  const finnes = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${gren}`, {
+  const r = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${gren}`, {
     headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fysikkhjelp-redigering" } });
-  if (!finnes.ok) return { gren, finnes: false, pr: null };
-  const prs = await gh(env, "GET", `repos/${repo}/pulls?state=open&head=${repo.split("/")[0]}:${encodeURIComponent(gren)}`);
-  return { gren, finnes: true, pr: prs[0] || null };
+  if (!r.ok) return { gren, finnes: false, aktiv: false, pr: null, lagringer: 0 };
+  const tupp = (await r.json()).object.sha;
+  const prs = await gh(env, "GET", `repos/${repo}/pulls?state=all&sort=created&direction=desc&head=${repo.split("/")[0]}:${encodeURIComponent(gren)}`);
+  const apen = prs.find((p) => p.state === "open") || null;
+  // Ferdig brukt: siste PR fra grenen er merget/lukket, og det er ikke lagret noe etter det.
+  const brukt = !apen && prs[0] && prs[0].head.sha === tupp;
+  const cmp = await gh(env, "GET", `repos/${repo}/compare/main...${encodeURIComponent(gren)}`);
+  return { gren, finnes: true, aktiv: !brukt && cmp.ahead_by > 0, pr: apen, lagringer: cmp.ahead_by };
 }
+const utkastInfo = (ut) => ut.aktiv ? { sendt: !!ut.pr, url: ut.pr ? ut.pr.html_url : null, nr: ut.pr ? ut.pr.number : null, lagringer: ut.lagringer } : null;
 async function redigerHent(request, env, b, h) {
   const u = await redaktor(request, env);
   if (!u) return json({ feil: "Du har ikke redigeringstilgang." }, 403, h);
   if (!env.GITHUB_TOKEN) return json({ feil: "Redigering er ikke satt opp ennå (mangler GITHUB_TOKEN)." }, 503, h);
   const f = ghFil(b); if (!f) return json({ feil: "Ugyldig fil." }, 400, h);
   const ut = await utkast(env, f.repo, u);
-  // Har du et åpent utkast, fortsetter du der (også med endringer som ikke er merget ennå).
-  const ref = ut.finnes && ut.pr ? ut.gren : "main";
-  const d = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${encodeURIComponent(ref)}`);
-  return json({ innhold: b64ut(d.content), sha: d.sha, utkast: ut.pr ? { url: ut.pr.html_url, nr: ut.pr.number, endringer: ut.pr.commits || null } : null }, 200, h);
+  const d = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${encodeURIComponent(ut.aktiv ? ut.gren : "main")}`);
+  return json({ innhold: b64ut(d.content), sha: d.sha, utkast: utkastInfo(ut) }, 200, h);
 }
 async function redigerLagre(request, env, b, h) {
   const u = await redaktor(request, env);
@@ -1278,11 +1284,8 @@ async function redigerLagre(request, env, b, h) {
   if (!innhold.trim() || innhold.length > 400000) return json({ feil: "Tomt eller for stort innhold." }, 400, h);
   const melding = kort(b.melding || `Endring i ${f.fil.split("/").pop()}`, 120);
   let ut = await utkast(env, f.repo, u);
-  if (ut.finnes && !ut.pr) {   // grenen er merget eller lukket: start på nytt fra main
-    await gh(env, "DELETE", `repos/${f.repo}/git/refs/heads/${ut.gren}`).catch(() => {});
-    ut = { gren: ut.gren, finnes: false, pr: null };
-  }
-  if (!ut.finnes) {
+  if (!ut.aktiv) {   // nytt utkast fra main (en gammel, ferdig brukt gren fjernes først)
+    if (ut.finnes) await gh(env, "DELETE", `repos/${f.repo}/git/refs/heads/${ut.gren}`).catch(() => {});
     const main = await gh(env, "GET", `repos/${f.repo}/git/ref/heads/main`);
     await gh(env, "POST", `repos/${f.repo}/git/refs`, { ref: `refs/heads/${ut.gren}`, sha: main.object.sha });
   }
@@ -1291,10 +1294,19 @@ async function redigerLagre(request, env, b, h) {
   const lagret = await gh(env, "PUT", `repos/${f.repo}/contents/${f.fil}`, {
     message: `${melding}\n\nRedigert i nettleseren av ${u.email || u.id}.`, content: b64inn(innhold), sha: naa.sha, branch: ut.gren,
   });
-  let pr = ut.pr;
-  if (!pr) pr = await gh(env, "POST", `repos/${f.repo}/pulls`, {
-    title: `Redigering i nettleseren (${u.email || u.id})`, head: ut.gren, base: "main",
-    body: `Endringer gjort med «Rediger siden» på nettstedet av ${u.email || u.id}. Nye endringer legges til her helt til PR-en er merget.\n\nMerge for å publisere alt samlet.`,
+  ut = await utkast(env, f.repo, u);
+  return json({ ok: true, sha: lagret.content && lagret.content.sha, utkast: utkastInfo(ut) }, 200, h);
+}
+async function redigerSend(request, env, b, h) {
+  const u = await redaktor(request, env);
+  if (!u) return json({ feil: "Du har ikke redigeringstilgang." }, 403, h);
+  if (!env.GITHUB_TOKEN) return json({ feil: "Redigering er ikke satt opp ennå (mangler GITHUB_TOKEN)." }, 503, h);
+  const repo = String(b.repo || ""); if (!REDIGERBARE_REPO.test(repo)) return json({ feil: "Ugyldig repo." }, 400, h);
+  const ut = await utkast(env, repo, u);
+  if (!ut.aktiv) return json({ feil: "Du har ingen lagrede endringer å sende." }, 400, h);
+  const pr = ut.pr || await gh(env, "POST", `repos/${repo}/pulls`, {
+    title: kort(b.tittel || `Redigering i nettleseren (${u.email || u.id})`, 120), head: ut.gren, base: "main",
+    body: `${kort(b.beskrivelse || "", 2000)}\n\nEndringer gjort med «Rediger siden» på nettstedet av ${u.email || u.id} (${ut.lagringer} lagring${ut.lagringer === 1 ? "" : "er"}). Merge for å publisere.`.trim(),
   });
-  return json({ ok: true, pr: pr.html_url, nr: pr.number, sha: lagret.content && lagret.content.sha }, 200, h);
+  return json({ ok: true, url: pr.html_url, nr: pr.number }, 200, h);
 }
