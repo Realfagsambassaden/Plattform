@@ -319,7 +319,10 @@ for o in omrader:
             nv = {}
             for x in dss: nv.setdefault(x['niva'] or 'annet', html(x['qmd']))
             sok.append({'t': d['tittel'], 'hvor': f"{e['tittel']} · {o['tittel']}", 'nv': nv})
-        sok.append({'t': e['tittel'], 'hvor': o['tittel'], 'nv': {'alle': f"/tema/{o['id']}/{e['id']}.html"}})
+        # Også et helt tema leder inn i en lærebok: første side om temaet på hvert nivå (ingen felles temaside).
+        nvt = {}
+        for x in ss: nvt.setdefault(x['niva'] or 'annet', html(x['qmd']))
+        sok.append({'t': e['tittel'], 'hvor': o['tittel'], 'nv': nvt})
 _begrep = {}
 for f in fag_liste:
     for k in f['kapitler']:
