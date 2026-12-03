@@ -769,7 +769,7 @@ filer:
     blob: cc489b9b238b9650ee3709a26e0a00f71f25bcb8
     dato: '2026-11-25'
     versjon: 3
-  ingeniorfysikk/kapitler/06-rotasjon/01-rotasjonskinematikk.qmd:
+  ingeniorfysikk/kapitler/02-kinematikk/05-rotasjonskinematikk.qmd:
     blob: e6082a1bd4fa1de9b354eef45db69032c42f172e
     dato: '2026-11-26'
     versjon: 3
@@ -777,15 +777,15 @@ filer:
     blob: b639c5557e1ee9d06cb58195cb8c3de48ad1a06a
     dato: '2026-11-26'
     versjon: 3
-  ingeniorfysikk/kapitler/06-rotasjon/03-kraftmoment-og-rulling.qmd:
+  ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/01-kraftmoment-og-treghetsmoment.qmd:
     blob: 66a4299eb955a6ecf16b31d993f1f975ded087e7
     dato: '2026-11-26'
     versjon: 3
-  ingeniorfysikk/kapitler/06-rotasjon/04-statisk-likevekt.qmd:
+  ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/03-statisk-likevekt.qmd:
     blob: fcd452f4ee9b2dc3b726637acf893c906ccc9072
     dato: '2026-11-26'
     versjon: 3
-  ingeniorfysikk/kapitler/06-rotasjon/05-dreieimpuls.qmd:
+  ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/04-dreieimpuls.qmd:
     blob: 78505561ac07f005c2bda73241f73beddddf1332
     dato: '2026-11-26'
     versjon: 3
