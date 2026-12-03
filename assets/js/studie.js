@@ -891,6 +891,12 @@ function studieStart() {
     [3, '3 Arbeidskrav', 'Innleveringsuker: tilbakemelding på forståelse og utkast, aldri på selve besvarelsen.', '#e6d98a'], [4, '4 Selvstendig', 'Repetisjon og eksamen: åpne, sammensatte problemer, nesten ingen hint.', '#e39d63'], [0, 'Av', 'Dashman har pause (f.eks. under en prøve).', '#9a9a9a']];
   var dmFase = function (n) { return DMFASER.find(function (x) { return x[0] === +n; }); };
   var STD_ELEM = { moduler: true, arbeidskrav: true, samlinger: true, tidslinje: true };
+  // Økter: en uke kan deles i to økter (f.eks. før og etter lunsj). w.deling = indeksen i w.undertemaer der økt 2 starter,
+  // w.okttitler = [tittel på økt 1, tittel på økt 2] (valgfritt). Uten deling er hele uka én økt.
+  function okter(w) { var u = w.undertemaer || [], d = +w.deling; return d > 0 && d < u.length ? [u.slice(0, d), u.slice(d)] : [u]; }
+  // Undertemaene i samling s (1, 2, …) når uka er delt i økter og kurset har like mange samlinger; ellers hele uka.
+  function samlingUt(w, s) { var o = okter(w); return o.length > 1 && s >= 1 && s <= o.length ? o[s - 1] : w.undertemaer; }
+  function oktNavn(w, i) { var t = (w.okttitler || [])[i]; return 'Økt ' + (i + 1) + (t ? ': ' + t : ''); }
   var utNavn = function (id) { var p = id.split('/'), t = K[p[1]]; return t ? (t.undertemaer[p[2]] || p[2]) : p[2]; };
   var utTema = function (id) { var t = K[id.split('/')[1]]; return t ? t.tittel : id.split('/')[1]; };
   function nyId() { return Math.random().toString(36).slice(2, 10); }
@@ -984,11 +990,15 @@ function studieStart() {
     L.uker.forEach(function (k) {
       var ut = k.undertemaer.map(function (x) { return NETTSTED + '/' + x; }).filter(function (x) { var p = x.split('/'); return K[p[1]] && K[p[1]].undertemaer[p[2]]; });
       var n = ukerAv(k.uke).n, per = Math.ceil(ut.length / n), uker = [];
+      // Løypa kan dele uka i økter (okter: [{tittel, undertemaer}, …]). Da blir første økt starten av lista og w.deling skillet.
+      var okt = n === 1 && Array.isArray(k.okter) && k.okter.length > 1 ? k.okter.map(function (o) { return { tittel: o.tittel || '', ut: (o.undertemaer || []).map(function (x) { return NETTSTED + '/' + x; }).filter(function (x) { return ut.indexOf(x) >= 0; }) }; }) : null;
+      if (okt) { var a1 = okt[0].ut, a2 = []; okt.slice(1).forEach(function (o) { o.ut.forEach(function (x) { if (a1.indexOf(x) < 0 && a2.indexOf(x) < 0) a2.push(x); }); }); ut = a1.concat(a2); per = ut.length; }
       for (var i = 0; i < n; i++) { uke++; uker.push({ undertemaer: per ? ut.slice(i * per, (i + 1) * per) : [], notat: i ? '' : (k.tittel + (k.tekst ? ' · ' + k.tekst.replace(/\*\*/g, '').replace(/\s+/g, ' ') : '')).slice(0, 200), kal: forste ? ((forste + uke - 2) % 52) + 1 : null }); }
       var treff = gamle.filter(function (g) { return g.kal && uker.some(function (w) { return w.kal === g.kal; }) && !brukteM[g.m.id]; })[0];
       var m = { navn: k.tittel.slice(0, 60), uker: uker };
       if (treff) { brukteM[treff.m.id] = 1; m.id = treff.m.id; m.beskjeder = treff.m.beskjeder || [];
         uker.forEach(function (w) { var g = gamle.find(function (x) { return x.m === treff.m && x.kal === w.kal; }); if (g) w.id = g.w.id; }); }
+      if (okt && okt[0].ut.length && okt[0].ut.length < ut.length) { uker[0].deling = okt[0].ut.length; uker[0].okttitler = okt.slice(0, 2).map(function (o) { return o.tittel.slice(0, 120); }); }
       uker.forEach(function (w) { delete w.kal; });
       mods.push(m);
     });
@@ -1001,7 +1011,7 @@ function studieStart() {
   window.fhDashmanFag = function () {
     var f = T.fag; if (!f || !f.u || !erUnderviser() || T.eksempel || !document.querySelector('.st-bygg-topp')) return null;
     return { navn: f.u.navn, ramme: { uker: f.u.ramme.uker, startuke: f.u.ramme.startuke, form: f.u.ramme.form, samlinger: f.u.ramme.samlinger },
-      moduler: f.u.moduler.map(function (m) { return { id: m.id, navn: m.navn, uker: m.uker.map(function (w) { return { id: w.id, undertemaer: w.undertemaer, notat: w.notat || '', fase: w.fase }; }) }; }),
+      moduler: f.u.moduler.map(function (m) { return { id: m.id, navn: m.navn, uker: m.uker.map(function (w) { return { id: w.id, undertemaer: w.undertemaer, deling: w.deling, okttitler: w.okttitler, notat: w.notat || '', fase: w.fase }; }) }; }),
       katalog: katalogListe() };
   };
   window.fhDashmanBruk = function (d) {
@@ -1012,7 +1022,7 @@ function studieStart() {
     f.u.moduler = medId(d.moduler.map(function (m) {
       var g = m.id && gml[m.id];
       return { id: g ? m.id : undefined, navn: m.navn, beskjeder: g ? g.beskjeder : [], uker: m.uker.map(function (w) { var gw = w.id && uk[w.id];
-        return Object.assign(gw ? { id: w.id, niva: gw.niva, fase: gw.fase } : {}, { undertemaer: w.undertemaer, notat: w.notat }, w.fase === 0 || w.fase ? { fase: w.fase } : {}); }) };
+        return Object.assign(gw ? { id: w.id, niva: gw.niva, fase: gw.fase } : {}, { undertemaer: w.undertemaer, notat: w.notat }, +w.deling ? { deling: +w.deling, okttitler: w.okttitler } : {}, w.fase === 0 || w.fase ? { fase: w.fase } : {}); }) };
     }));
     if (d.ramme) { if (d.ramme.uker) f.u.ramme.uker = d.ramme.uker; if (d.ramme.startuke) f.u.ramme.startuke = d.ramme.startuke; }
     f.kiKommentar = 'Dashman har endret oppsettet.'; f.steg = 'moduler'; f.fane = 'design';
@@ -1182,14 +1192,19 @@ function studieStart() {
         m.uker.map(function (w, wi) {
           var uke = fra + wi, kal = (+r.startuke || 0) ? ((+r.startuke + uke - 2) % 52) + 1 : null, krav = el.arbeidskrav ? kravIUke(uke) : [], st = samlingTekst(r, el);
           var harFase = 'dashman_fase' in f.c, wf = w.fase === 0 || w.fase ? dmFase(w.fase) : null, ff = dmFase(u.dashman_fase == null ? 2 : u.dashman_fase) || DMFASER[1], vis = wf || ff;
+          var chip = function (id, ti, nv, egen) {
+            return '<span class="st-chip" data-ut="' + esc(id) + '" title="' + esc(utTema(id)) + '">' + esc(utNavn(id)) +
+              (nv.length > 1 || (egen && nv.length) ? '<select class="st-chipniva" data-felt="utNiva" data-m="' + mi + '" data-u="' + wi + '" data-id="' + esc(id) + '" aria-label="Nivå for ' + esc(utNavn(id)) + '"><option value="">' + (r.niva ? NIVANAVN[r.niva] + ' (kurset)' : 'alle nivåer') + '</option>' +
+                nv.map(function (n) { return '<option value="' + n[0] + '"' + (egen === n[0] ? ' selected' : '') + '>' + n[1] + '</option>'; }).join('') + '</select>' : '') + '<button type="button" data-h="fjernUT" data-m="' + mi + '" data-u="' + wi + '" data-i="' + ti + '" aria-label="Fjern ' + esc(utNavn(id)) + '">×</button></span>'; };
           return '<div class="st-uke"' + (harFase ? ' style="box-shadow: inset 5px 0 0 ' + vis[3] + (wf ? '' : '66') + '"' : '') + '><div class="st-ukenr">Uke ' + uke + (kal ? '<span class="st-sm">kal.uke ' + kal + '</span>' : '') +
             (harFase ? '<select class="st-ukefase" data-felt="ukeFase" data-m="' + mi + '" data-u="' + wi + '" title="Dashman denne uka (bare du ser dette): ' + esc(vis[2]) + '" aria-label="Dashman-fase i uke ' + uke + '" style="border-color:' + vis[3] + '">' +
               '<option value="">Kurs: ' + esc(ff[1]) + '</option>' + DMFASER.map(function (x) { return '<option value="' + x[0] + '"' + (wf && wf[0] === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' : '') + '</div><div class="st-ukeinn">' +
             '<div class="st-chips">' + w.undertemaer.map(function (id, ti) { var nv = utNivaer(id), egen = (w.niva || {})[id] || '';
-              return '<span class="st-chip" data-ut="' + esc(id) + '" title="' + esc(utTema(id)) + '">' + esc(utNavn(id)) +
-              (nv.length > 1 || (egen && nv.length) ? '<select class="st-chipniva" data-felt="utNiva" data-m="' + mi + '" data-u="' + wi + '" data-id="' + esc(id) + '" aria-label="Nivå for ' + esc(utNavn(id)) + '"><option value="">' + (r.niva ? NIVANAVN[r.niva] + ' (kurset)' : 'alle nivåer') + '</option>' +
-                nv.map(function (n) { return '<option value="' + n[0] + '"' + (egen === n[0] ? ' selected' : '') + '>' + n[1] + '</option>'; }).join('') + '</select>' : '') + '<button type="button" data-h="fjernUT" data-m="' + mi + '" data-u="' + wi + '" data-i="' + ti + '" aria-label="Fjern ' + esc(utNavn(id)) + '">×</button></span>'; }).join('') +
+              var okt = okter(w).length > 1 && (ti === 0 || ti === +w.deling) ? '<span class="st-okt-merke">' + esc(oktNavn(w, ti ? 1 : 0)) + '</span>' : '';
+              return okt + chip(id, ti, nv, egen); }).join('') +
             '<select class="st-leggut" data-felt="leggUT" data-m="' + mi + '" data-u="' + wi + '" aria-label="Legg til undertema i uke ' + uke + '">' + valg + '</select></div>' +
+            (w.undertemaer.length > 1 ? '<label class="st-sm st-deling">To økter: <select data-felt="deling" data-m="' + mi + '" data-u="' + wi + '" aria-label="Del uke ' + uke + ' i to økter"><option value="">nei, én økt</option>' +
+              w.undertemaer.slice(1).map(function (id, i) { return '<option value="' + (i + 1) + '"' + (+w.deling === i + 1 ? ' selected' : '') + '>økt 2 starter med ' + esc(utNavn(id)) + '</option>'; }).join('') + '</select></label>' : '') +
             '<input class="st-notat" data-felt="notat" data-m="' + mi + '" data-u="' + wi + '" value="' + esc(w.notat || '') + '" placeholder="Notat (valgfritt)' + (r.form === 'omvendt' ? ', f.eks. hva studentene forbereder' : '') + '" maxlength="200">' +
             (st ? '<span class="st-sm">' + st + '</span>' : '') +
             krav.map(function (x) { return '<span class="st-kravmerke">' + esc(x.tittel) + ' · frist ' + dato(x.frist) + '</span>'; }).join('') + '</div>' +
@@ -1363,7 +1378,7 @@ function studieStart() {
     var krav = el.arbeidskrav ? (T.ovelser || []).filter(function (o) { return o.kurs === f.c.id && kravIder(o).some(function (id) { return w.undertemaer.indexOf(id) >= 0; }); }).map(function (o) { return { tittel: o.tittel, frist: o.frist ? o.frist.slice(0, 10) : '' }; }) : [];
     v.kiVenter = true; tegn();
     ki('/materiale', { fag: u.navn, ramme: { form: r.form, lengde: +r.lengde || 90, samlinger: antSamlinger(r, el) }, niva: NIVANAVN[r.niva] || '', modul: m.navn, uke: uke, samling: v.s,
-      undertemaer: w.undertemaer.map(function (id) { var url = utLenke(id, nivaFor(w, id, r)); return { id: id, tittel: utTema(id) + ': ' + utNavn(id), url: url ? url.replace(/^\.\./, '') : '', niva: NIVANAVN[nivaFor(w, id, r)] || '' }; }),
+      undertemaer: samlingUt(w, v.s).map(function (id) { var url = utLenke(id, nivaFor(w, id, r)); return { id: id, tittel: utTema(id) + ': ' + utNavn(id), url: url ? url.replace(/^\.\./, '') : '', niva: NIVANAVN[nivaFor(w, id, r)] || '' }; }),
       notat: w.notat || '', arbeidskrav: krav, kurs: { kode: f.c.kode, lenke: paameldingslenke(f.c.kode) }, onske: ki0.tekst, vedlegg: ki0.vedlegg, filnavn: ki0.filnavn, ulest: ki0.ulest || [], hva: ki0.hva, navarende: endre ? { tittel: v.tittel, plan: v.plan, slides: v.slides } : null }, 150)
       .then(function (d) {
         v.forrige = JSON.parse(JSON.stringify({ tittel: v.tittel, plan: v.plan, slides: v.slides }));
@@ -1384,7 +1399,7 @@ function studieStart() {
     var knapp = function (h, i, tegnet, navn, av) { return '<button type="button" class="st-ikon" data-h="' + h + '" data-i="' + i + '"' + (av ? ' disabled' : '') + ' aria-label="' + navn + '">' + tegnet + '</button>'; };
     return '<div class="st-matpanel" role="dialog" aria-label="Mitt materiale"><div class="st-matpanel-hode"><div><b>Uke ' + uke + ' · ' + samlingNavn(r, el, v.s) + '</b><br><span class="st-sm">Modul ' + (v.mi + 1) + ': ' + esc(m.navn) + '</span></div>' +
       '<button type="button" class="st-ikon" data-h="lukkMat" aria-label="Lukk">✕</button></div><div class="st-matrull">' +
-      (w.undertemaer.length ? '<div class="st-matut">' + w.undertemaer.map(function (id) { var url = utLenke(id, nivaFor(w, id, r)); return url ? '<a class="st-tl-ut" href="' + url + '" target="_blank" rel="noopener">' + esc(utNavn(id)) + '</a>' : '<span class="st-tl-ut">' + esc(utNavn(id)) + '</span>'; }).join('') + '</div>' : '<p class="st-sm">Uka har ingen undertemaer.</p>') +
+      (w.undertemaer.length ? '<div class="st-matut">' + samlingUt(w, v.s).map(function (id) { var url = utLenke(id, nivaFor(w, id, r)); return url ? '<a class="st-tl-ut" href="' + url + '" target="_blank" rel="noopener">' + esc(utNavn(id)) + '</a>' : '<span class="st-tl-ut">' + esc(utNavn(id)) + '</span>'; }).join('') + '</div>' : '<p class="st-sm">Uka har ingen undertemaer.</p>') +
       '<label class="st-sm">Tittel på samlingen<input class="st-felt" data-mat="tittel" maxlength="200" value="' + esc(v.tittel) + '" placeholder="F.eks. Newtons andre lov"></label>' +
       '<div class="st-kibox"><b>KI</b><p class="st-sm" style="margin:.2rem 0">' + (har ? 'Be om endringer, f.eks. «Flere eksempler», «Kortere plan» eller «Lag et konseptspørsmål til salen». KI får det du har og endrer bare det du ber om.' : 'KI lager plan for dagen og slides ut fra undertemaene, lærestoffet på nettstedet og lengden på samlingen. Skriv ønsker eller last opp et gammelt opplegg (tekst, bilde eller PDF) om du vil.') + ' Filen sendes bare til KI og lagres ikke.</p>' +
       '<textarea class="st-felt" rows="2" data-matki="tekst" placeholder="' + (har ? 'Hva skal endres?' : 'Ønsker (valgfritt)') + '">' + esc(v.ki.tekst) + '</textarea>' +
@@ -3060,7 +3075,7 @@ function studieStart() {
           '<div class="st-tl-tid"><b>Uke ' + nr + '</b>' + (start ? '<span class="st-sm">kal.uke ' + (((start + nr - 2) % 52) + 1) + ' · ' + dato0.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + '</span>' : '') + '</div>' +
           '<div class="st-tl-inn">' + (wi === 0 ? '<div class="st-tl-modul" style="color:' + farge + '">Modul ' + (mi + 1) + ': ' + esc(m.navn) + '</div>' + besk.filter(function (x) { return x.uke === null && x.mi === mi; }).map(beskHtml).join('') + (notater && notater[m.id] ? '<div class="st-tl-notat">🔒 ' + esc(notater[m.id]) + '</div>' : '') : '') +
           besk.filter(function (x) { return x.uke === nr; }).sort(function (a, b) { return a.b.tid.localeCompare(b.b.tid); }).map(beskHtml).join('') +
-          (w.undertemaer.length ? '<div>' + w.undertemaer.map(function (id) { var url = utLenke(id, nivaFor(w, id, r)); return url ? '<a class="st-tl-ut" data-ut="' + esc(id) + '" href="' + url + '">' + esc(utNavnKort(id)) + '</a>' : '<span class="st-tl-ut" data-ut="' + esc(id) + '" title="Lærestoffet kommer">' + esc(utNavnKort(id)) + '</span>'; }).join('') + '</div>' : '<div class="st-sm">' + (w.notat ? '' : 'Ingen undertemaer') + '</div>') +
+          (w.undertemaer.length ? okter(w).map(function (ok, oi, alle) { return '<div' + (alle.length > 1 ? ' class="st-tl-okt"' : '') + '>' + (alle.length > 1 ? '<span class="st-tl-oktnavn">' + esc(oktNavn(w, oi)) + '</span>' : '') + ok.map(function (id) { var url = utLenke(id, nivaFor(w, id, r)); return url ? '<a class="st-tl-ut" data-ut="' + esc(id) + '" href="' + url + '">' + esc(utNavnKort(id)) + '</a>' : '<span class="st-tl-ut" data-ut="' + esc(id) + '" title="Lærestoffet kommer">' + esc(utNavnKort(id)) + '</span>'; }).join('') + '</div>'; }).join('') : '<div class="st-sm">' + (w.notat ? '' : 'Ingen undertemaer') + '</div>') +
           (w.notat ? '<div class="st-sm">' + esc(w.notat) + '</div>' : '') + (samlingTekst(r, el) ? '<div class="st-sm">' + samlingTekst(r, el) + '</div>' : '') +
           frister.concat(flagg).map(function (o) { var ok = godkjent(o); return '<button type="button" class="st-tl-flagg' + (ok ? ' ok' : '') + '" data-h="ovelse" data-id="' + o.id + '" data-flagg="' + o.id + '"' + (ok ? '' : ' style="border-color:' + kravFarge(o) + '"') + '><span class="st-tl-flaggikon">' + (ok ? '✓' : '🚩') + '</span><span><b>Arbeidskrav: ' + esc(o.tittel) + '</b><br><span class="st-sm">' + (o.frist ? 'Frist ' + dato(o.frist) : 'Ingen frist') + ' · minst ' + o.krav + ' av ' + o.antall + ' riktige' + (ok ? ' · godkjent' : '') + '</span></span></button>'; }).join('') + '</div></li>');
       });
@@ -3253,7 +3268,7 @@ function studieStart() {
       slettModul: function () { var f = T.fag, i = +d.m; if (f.slettMod !== i) { f.slettMod = i; return tegn(); } f.slettMod = null; f.u.moduler.splice(i, 1); planlagreFag(); tegn(); },
       nyUke: function () { T.fag.u.moduler[+d.m].uker.push({ undertemaer: [], notat: '' }); planlagreFag(); tegn(); },
       slettUke: function () { T.fag.u.moduler[+d.m].uker.splice(+d.u, 1); planlagreFag(); tegn(); },
-      fjernUT: function () { T.fag.u.moduler[+d.m].uker[+d.u].undertemaer.splice(+d.i, 1); planlagreFag(); tegn(); },
+      fjernUT: function () { var w = T.fag.u.moduler[+d.m].uker[+d.u]; w.undertemaer.splice(+d.i, 1); if (+w.deling && +d.i < +w.deling) w.deling--; if (!(+w.deling > 0 && +w.deling < w.undertemaer.length)) { delete w.deling; delete w.okttitler; } planlagreFag(); tegn(); },
       meldAv: function () { meldAv(d.id); },
       meldAvSveip: function () {
         if (b.dataset.bekreft !== '1') { b.dataset.bekreft = '1'; b.textContent = 'Bekreft: meld av'; return; }
@@ -3392,6 +3407,7 @@ function studieStart() {
     else if (el.name === 'st-form') { T.fag.u.ramme.form = el.value; planlagreFag(); }
     else if (el.name === 'st-dmfase' && T.fag) { T.fag.u.dashman_fase = +el.value; planlagreFag(); }
     else if ((el.name === 'st-niva' || el.dataset.felt === 'fagNiva') && T.fag) { T.fag.u.ramme.niva = el.value; planlagreFag(); tegn(); }
+    else if (el.dataset.felt === 'deling' && T.fag) { var wd = T.fag.u.moduler[+el.dataset.m].uker[+el.dataset.u]; if (el.value) wd.deling = +el.value; else { delete wd.deling; delete wd.okttitler; } planlagreFag(); tegn(); }
     else if (el.dataset.felt === 'ukeFase' && T.fag) { var wf = T.fag.u.moduler[+el.dataset.m].uker[+el.dataset.u]; if (el.value === '') delete wf.fase; else wf.fase = +el.value; planlagreFag(); tegn(); }
     else if (el.dataset.felt === 'utNiva' && T.fag) { var wn = T.fag.u.moduler[+el.dataset.m].uker[+el.dataset.u]; wn.niva = Object.assign({}, wn.niva); if (el.value) wn.niva[el.dataset.id] = el.value; else delete wn.niva[el.dataset.id]; if (!Object.keys(wn.niva).length) delete wn.niva; planlagreFag(); tegn(); }
     else if (el.dataset.matki === 'hva' && T.fag && T.fag.matRed) { T.fag.matRed.ki.hva = el.value; }

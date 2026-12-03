@@ -126,6 +126,9 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
     q += ['toc: false', '---', '', '::: {.intro}', '', L.get('beskrivelse', ''), '', ':::', '']
     if L.get('tekst'): q += [L['tekst'].strip(), '']
     for k in L.get('kapitler') or []:
+        # En uke kan deles i økter: «okter: [{tittel, sider}, …]» i stedet for «sider». Sidene leses i den rekkefølgen.
+        okter = k.get('okter') or []
+        if okter: k = {**k, 'sider': [x for o in okter for x in (o.get('sider') or [])]}
         finnes = [x for x in k.get('sider') or [] if (P / x).exists()]
         for x in k.get('sider') or []:
             if x not in finnes: print(f'  ADVARSEL: løypa {L["id"]} viser til {x}, som ikke finnes')
@@ -134,8 +137,13 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
         q.append(f'### {k["tittel"]}' + (f' <span class="loype-uke">uke {k["uke"]}</span>' if k.get('uke') else ''))
         q.append('')
         if k.get('tekst'): q += [k['tekst'].strip(), '']
+        okt_start = {}
+        for i, o in enumerate(okter):
+            forste = next((x for x in (o.get('sider') or []) if x in finnes), None)
+            if forste and forste not in okt_start: okt_start[forste] = f'Økt {i + 1}' + (f': {o["tittel"]}' if o.get('tittel') else '')
         for x in finnes:
             t = tittel_av(P / x)
+            if x in okt_start: q += ['', f'**{okt_start[x]}**', '']
             q.append(f'- [{t}](../{x})')
             rekke.append({'qmd': x, 'tittel': t, 'kapittel': k['tittel']})
         q.append('')
@@ -146,7 +154,15 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
         for x in finnes:
             side = next((s for s in sider_per_tema.get(side_tema.get(x), []) if s['qmd'] == x), None)
             if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in ut: ut.append(f"{side_tema[x]}/{side['undertema']}")
-        uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut, **({'tekst': k['tekst'].strip()} if k.get('tekst') else {})})
+        def ut_av(sider):
+            l = []
+            for x in sider:
+                if x not in finnes: continue
+                side = next((s for s in sider_per_tema.get(side_tema.get(x), []) if s['qmd'] == x), None)
+                if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in l: l.append(f"{side_tema[x]}/{side['undertema']}")
+            return l
+        uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut, **({'tekst': k['tekst'].strip()} if k.get('tekst') else {}),
+                         **({'okter': [{'tittel': o.get('tittel', ''), 'undertemaer': ut_av(o.get('sider') or [])} for o in okter]} if okter else {})})
     (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
     loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse')},
                    'oversikt': f'loyper/{L["id"]}.qmd', 'sider': rekke, 'struktur': [{'tittel': None, 'kapitler': kaps}], 'niva': L.get('niva'), 'uker': uker_kap})

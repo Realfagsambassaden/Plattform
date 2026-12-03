@@ -171,6 +171,9 @@ html.fh-innebygd .studie .st-faner { display: none; }   /* i fokusvisningens arb
 .st-team li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; } .st-team li:last-child { border-bottom: 0; }
 .st-team-tre { max-width: 40rem; } .st-team-tre .st-pil { text-align: center; opacity: .6; margin: -.3rem 0; }
 .st-team-niva { border-left: 4px solid #6ef04a; } .st-team-hovedhjelpelarer { border-left-color: #56d7b8; margin-left: 1rem; } .st-team-hjelpelarer { border-left-color: #eee462; margin-left: 2rem; }
+.st-okt-merke { display: inline-block; font-size: .75rem; font-weight: 700; color: #8fcf86; margin: .2rem .4rem 0 0; width: 100%; }
+.st-deling { display: block; margin: .3rem 0; } .st-deling select { width: auto; }
+.st-tl-okt { margin: .15rem 0; } .st-tl-oktnavn { display: block; font-size: .78rem; font-weight: 700; color: #8fcf86; }
 .st-team-rolle { width: auto; padding: .1rem .3rem; font-size: .85em; } .st-team-student { margin: .3rem 0; }
 .studie .st-lenke { background: none; border: 0; padding: 0; color: var(--bs-secondary-color); text-decoration: underline; cursor: pointer; }
 .studie .st-sidenotat textarea { margin-top: .2rem; font-size: .9rem; }

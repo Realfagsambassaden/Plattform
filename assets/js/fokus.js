@@ -47,7 +47,10 @@ function fokusStart() {
       m.uker.forEach(function (w, wi) {
         nr++;
         var uke = kilde === 'fag' ? nr : null;
-        (w.undertemaer || []).forEach(function (id) { r.push({ type: 'ut', id: id, tittel: utNavn(id), url: utUrl(id, (w.niva || {})[id] || (kurs.ramme || {}).niva), uke: uke, mi: mi, wi: wi }); });
+        // Uker delt i to økter (w.deling, se studie.js: okter): punktene får økt 1 eller 2, og tidslinjen viser en overskrift.
+        var del = +w.deling, delt = del > 0 && del < (w.undertemaer || []).length;
+        (w.undertemaer || []).forEach(function (id, i) { r.push({ type: 'ut', id: id, tittel: utNavn(id), url: utUrl(id, (w.niva || {})[id] || (kurs.ramme || {}).niva), uke: uke, mi: mi, wi: wi,
+          okt: delt ? (i < del ? 1 : 2) : null, okttittel: delt ? ((w.okttitler || [])[i < del ? 0 : 1] || '') : '' }); });
         (w.sider || []).forEach(function (x) { r.push({ type: 'ut', id: x.url, tittel: x.tittel, url: x.url, uke: uke, mi: mi, wi: wi }); });
       });
     });
@@ -91,7 +94,7 @@ function fokusStart() {
   }
   function beskHtml(x) { return '<div class="fk-besk">📣 ' + (x.b.tid ? '<span>' + dato(x.b.tid) + ' · ' + esc(x.m.navn) + ':</span> ' : '') + esc(x.b.tekst) + '</div>'; }
   function tidslinje() {
-    var html = '', forrigeUke = null, forrigeMod = null, besk = beskjeder();
+    var html = '', forrigeUke = null, forrigeMod = null, forrigeOkt = null, forrigeOktUke = null, besk = beskjeder();
     rekke.forEach(function (x, i) {
       if (x.type === 'ut') {
         var m = kurs.moduler[x.mi];
@@ -101,6 +104,8 @@ function fokusStart() {
             besk.filter(function (y) { return y.uke === null && y.mi === x.mi; }).map(beskHtml).join('');
         }
         if (x.uke != null && x.uke !== forrigeUke) { forrigeUke = x.uke; html += '<div class="fk-uke">Uke ' + x.uke + '</div>' + besk.filter(function (y) { return y.uke === x.uke; }).map(beskHtml).join(''); }
+        if (x.okt && (x.okt !== forrigeOkt || x.uke !== forrigeOktUke)) { forrigeOkt = x.okt; forrigeOktUke = x.uke; html += '<div class="fk-okt">Økt ' + x.okt + (x.okttittel ? ': ' + esc(x.okttittel) : '') + '</div>'; }
+        else if (!x.okt) forrigeOkt = null;
       }
       var kl = 'fk-punkt' + (i === her ? ' her' : '') + (x.type === 'krav' ? ' krav' + (godkjent(x.o) ? ' ok' : '') : '') + (x.type === 'ut' && !x.url ? ' mangler' : '');
       html += '<button type="button" class="' + kl + '" data-h="ga" data-i="' + i + '"' + (x.type === 'ut' ? ' data-ut="' + esc(x.id) + '"' : ' data-krav="' + esc(x.o.id) + '" style="border-color:' + (godkjent(x.o) ? 'var(--bs-primary)' : kravFarge(x.o)) + '"') + '>' +
