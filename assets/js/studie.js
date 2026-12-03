@@ -1960,12 +1960,15 @@ function studieStart() {
   function studentProfil(svar, temaer) {
     var rek = (temaer || []).map(function (x) { return x.split('/')[1]; });
     svar.forEach(function (s) { if (s.nettsted === NETTSTED && rek.indexOf(s.tema) < 0) rek.push(s.tema); });
-    return rek.filter(function (t) { return S[t]; }).map(function (t) {
+    var kort = rek.filter(function (t) { return S[t]; }).map(function (t) {
       var l = svar.filter(function (x) { return x.nettsted === NETTSTED && x.tema === t; }), s = skar(l), u = S[t].undertemaer;
       if (!s) return '<div class="st-kort"><b>' + esc(tittel(t)) + '</b><p class="st-sm">Ingen svar ennå.</p></div>';
-      return '<div class="st-kort"><b>' + esc(tittel(t)) + '</b><span class="st-sm"> · ' + s.n + ' svar' + (s.ki ? ', ' + s.ki + ' vurdert av KI' : '') + '</span>' + stolper(s) +
-        Object.keys(u).map(function (id) { var d = skar(l.filter(function (x) { return x.undertema === id; })); return d ? '<details><summary class="st-sm">' + esc(u[id]) + ' (' + d.n + ' svar)</summary>' + stolper(d) + '</details>' : ''; }).join('') + '</div>';
-    }).join('') || '<p class="st-ind">Ingen svar ennå.</p>';
+      return '<div class="st-kort"><b>' + esc(tittel(t)) + '</b><span class="st-sm"> · ' + s.n + ' svar' + (s.ki ? ', ' + s.ki + ' vurdert av KI' : '') + '</span>' + trekant(s) +
+        Object.keys(u).map(function (id) { var d = skar(l.filter(function (x) { return x.undertema === id; })); return d ? '<details><summary class="st-sm">' + esc(u[id]) + ' (' + d.n + ' svar)</summary>' + trekant(d, false) + '</details>' : ''; }).join('') + '</div>';
+    });
+    // Samlet profil øverst, som studenten selv ser den (trekanten med tre spisser).
+    var egne = svar.filter(function (x) { return x.nettsted === NETTSTED; }), alle = skar(egne);
+    return kort.length ? (alle ? '<div class="st-kort"><b>Hele kunnskapsprofilen</b><span class="st-sm"> · ' + alle.n + ' svar</span>' + trekant(alle) + '</div>' : '') + kort.join('') : '<p class="st-ind">Ingen svar ennå.</p>';
   }
 
   // ---------------------------------------------------------------- eksempelmodus
@@ -2652,7 +2655,7 @@ function studieStart() {
       o += '<h3>Hva studentene sliter med</h3><p class="st-sm">Undertemaene med svakest forståelse først. Tall vises bare når minst 5 studenter har svart.</p>';
       o += synlige.length ? synlige.map(function (r) {
         var navn = S[r.tema] ? (S[r.tema].undertemaer[r.undertema] || r.undertema) : r.undertema;
-        return '<div class="st-kort"><div class="st-rad"><b>' + esc(navn) + '</b><span class="st-sm">' + esc(tittel(r.tema)) + '</span></div>' + stolper({ f: tal(r.forstaelse), p: tal(r.presisjon), h: tal(r.hurtighet) }) +
+        return '<div class="st-kort"><div class="st-rad"><b>' + esc(navn) + '</b><span class="st-sm">' + esc(tittel(r.tema)) + '</span></div>' + trekant({ f: tal(r.forstaelse), p: tal(r.presisjon), h: tal(r.hurtighet) }, false) +
           '<span class="st-sm">' + r.studenter + ' studenter, ' + r.svar + ' svar</span></div>';
       }).join('') : '<p class="st-ind">Ingen undertemaer har svar fra minst 5 studenter ennå.</p>';
       if (skjult) o += '<p class="st-sm">' + skjult + ' undertemaer har svar fra færre enn 5 studenter og vises ikke.</p>';
