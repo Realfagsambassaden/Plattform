@@ -1031,7 +1031,7 @@ function studieStart() {
           return { tekst: o.oppgave, riktig: o.fasit || '(se løsningsforslaget)', forklaring: '', oppgave: o.id, undertema: ut.split('/').slice(1).join('/'), vanskelighet: 'middels', tall: true, feil: [] };
         }).filter(Boolean);
         if (!sp.length) return;
-        var tittel = ('Uke ' + p.uke + ', økt ' + p.okt + ': ' + (p.okttittel || p.modul)).slice(0, 120);
+        var tittel = ('Uke ' + (p.kal || p.uke) + ', økt ' + p.okt + ': ' + (p.okttittel || p.modul)).slice(0, 120);   // kalenderuka, som i løypa og timeplanen
         if (finnes[tittel]) return;
         var kal = p.kal, fr = null;
         if (kal) { var a = kal < isoUke(naa) - 26 ? aar + 1 : aar; fr = mandag(a, kal); fr.setUTCDate(fr.getUTCDate() + 8); fr.setUTCHours(22, 59, 0, 0); }
