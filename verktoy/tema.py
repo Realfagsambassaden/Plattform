@@ -424,7 +424,6 @@ if indeks.exists() and nv_f.exists() and '<!-- >>> nivakort' in indeks.read_text
                 h.append(f'          <a class="tk" href="{href}">' + (f'<img src="assets/img/tegninger/{bilde}.webp" alt="" loading="lazy">' if bilde else '')
                          + f'<span class="tk-navn"><span class="tk-nr">{nr}</span> {escape(tit)}</span></a>')
             h.append('        </div>')
-            h.append(f'        <p class="niva-forkl"><a href="tema/index.html">Eller se alle temaer på tvers av lærebøkene →</a></p>')
             h.append('      </div>')
         else:
           h.append('      <div class="niva-temaer"><h3 class="niva-del">Temaer</h3>')
