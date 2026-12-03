@@ -417,9 +417,10 @@ if indeks.exists() and nv_f.exists() and '<!-- >>> nivakort' in indeks.read_text
             h.append(f'      <div class="niva-temaer"><h3 class="niva-del"><a href="{bok["kortnavn"]}/index.html">Lærebok: {escape(bok["tittel"])}</a></h3>')
             h.append('        <div class="tk-rad">')
             enheter = [(d['nr'], d['tittel'], f'{bok["kortnavn"]}/del-{d["nr"]}.html', sum(len(x['sider']) for x in bok['kapitler'] if x['dir'] in d['kapitler']),
-                        (omr_navn.get(d['tittel']) or {}).get('bilde')) for d in bok.get('deler') or []] or \
+                        (omr_navn.get(d['tittel']) or {}).get('bilde') or next((x.get('tegning') for x in bok['kapitler'] if x['dir'] in d['kapitler'] and x.get('tegning')), None))
+                       for d in bok.get('deler') or []] or \
                      [(x['nr'], x['tittel'], f'{bok["kortnavn"]}/kapitler/{x["dir"]}/index.html' if x.get('har_index') else f'{bok["kortnavn"]}/kapitler/{x["dir"]}/{x["sider"][0]["fil"].replace(".qmd", ".html")}',
-                       len(x['sider']), None) for x in bok['kapitler'] if x['sider']]
+                       len(x['sider']), x.get('tegning')) for x in bok['kapitler'] if x['sider']]   # kapittelets tegning (som i læreboka)
             for nr, tit, href, n, bilde in enheter:
                 h.append(f'          <a class="tk" href="{href}">' + (f'<img src="assets/img/tegninger/{bilde}.webp" alt="" loading="lazy">' if bilde else '')
                          + f'<span class="tk-navn"><span class="tk-nr">{nr}</span> {escape(tit)}</span></a>')
