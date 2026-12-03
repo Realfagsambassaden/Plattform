@@ -125,7 +125,8 @@ function studieStart() {
       k.from('studie_svar').select('*').eq('eier', bruker.id).order('opprettet').limit(5000).then(sjekk),
       k.from('studie_ukevurdering').select('*').eq('eier', bruker.id).then(sjekk),
       k.from('kurs_deltaker').select('kurs, samtykke_innsyn, pameldt, kursinfo:kurs ( id, navn, krev_innsyn, temaer, beskrivelse, moduler, ramme, elementer )').eq('student', bruker.id).then(sjekk),
-      k.from('kurs').select('*').eq('eier', bruker.id).order('opprettet').then(sjekk),
+      // Egne kurs og kurs der du er i lærerteamet (mine_laererkurs); uten den SQL-en: bare egne.
+      k.rpc('mine_laererkurs').then(sjekk).catch(function () { return k.from('kurs').select('*').eq('eier', bruker.id).order('opprettet').then(sjekk); }),
       // Øvinger kom senere: mangler tabellene (SQL ikke kjørt ennå), virker resten likevel.
       k.from('ovelser').select('*').order('opprettet').then(sjekk).catch(function () { return []; }),
       k.from('studie_quiz').select('*').eq('eier', bruker.id).then(sjekk).catch(function () { return []; }),
@@ -1174,18 +1175,39 @@ function studieStart() {
           '<button type="button" class="st-lenke st-sm" data-h="slettBeskjed" data-m="' + mi + '" data-i="' + bi + '">' + (f.slettBesk === mi + ':' + bi ? 'Bekreft sletting' : 'Slett') + '</button></div>'; }).join('') +
         '<textarea class="st-felt" rows="2" data-nybeskjed="' + esc(m.id) + '" maxlength="500" placeholder="Ny beskjed …">' + esc((f.nyBeskjed || {})[m.id] || '') + '</textarea>' +
         '<button type="button" class="st-btn liten" data-h="sendBeskjed" data-m="' + mi + '">' + (c.status === 'publisert' ? 'Publiser beskjed' : 'Lagre beskjed') + '</button></div>' +
-        '<div class="st-sideboks"><b class="st-sm">🔒 Notat (bare du ser det)</b><textarea class="st-felt" rows="3" data-notat="' + esc(m.id) + '" maxlength="2000" placeholder="Egne notater til modulen">' + esc((f.notater || {})[m.id] || '') + '</textarea>' +
+        '<div class="st-sideboks"><b class="st-sm">🔒 Notat (bare lærerne i kurset ser det)</b><textarea class="st-felt" rows="3" data-notat="' + esc(m.id) + '" maxlength="2000" placeholder="Egne notater til modulen">' + esc((f.notater || {})[m.id] || '') + '</textarea>' +
         '<div class="st-rad"><span class="st-sm st-notstatus' + (f.notStatus && f.notStatus.feil ? ' st-feil' : '') + '">' + (f.notStatus ? f.notStatus.t : 'Lagres automatisk') + '</span><button type="button" class="st-btn g liten" data-h="lagreNotat">Lagre</button></div></div></div>' + matKolonne(m, mi, fra) + '</div>' +
         '<div class="st-pil" aria-hidden="true">↓</div>';
     }).join('');
     o += '<button type="button" class="st-nymodul" data-h="nyModul">+ Ny modul</button> <button type="button" class="st-nymodul" data-h="nyEksamenModul" title="To uker på slutten der Dashman er i fase 4 (selvstendig) og studentene trener på tidligere eksamensoppgaver i eksamensmodus">+ Eksamenstrening (nivå 4)</button></div></div>';
     o += '<div class="st-bygg-bunn">' + (c.status === 'publisert' ? '<p class="st-sm">Kurset er publisert. Endringer lagres og vises for studentene med en gang. Løypa oppdateres når du trykker «Publiser» på nytt.</p><button type="button" class="st-btn g" data-h="publiser">Oppdater løypa</button>'
       : '<button type="button" class="st-btn" data-h="publiser">Publiser for studentene</button><p class="st-sm">Til da er kurset et utkast, og studentene finner det ikke med koden.</p>') + '</div>';
+    o += teamKort(c, f);
     o += '<div class="st-kort"><label class="st-valg"><input type="checkbox" data-h="apenKursValg"' + (c.apen ? ' checked' : '') + (c.status === 'publisert' ? '' : ' disabled') + '> <b>Åpent kurs</b>: vises i lista over åpne kurs i studieappen, og alle kan melde seg på uten kode</label>' +
       (c.status === 'publisert' ? '' : '<p class="st-sm">Publiser kurset først.</p>') + '</div>';
-    o += '<p><button type="button" class="st-btn g liten" data-h="slettKurs" data-id="' + c.id + '">' + (T.slett === c.id ? 'Bekreft: slett kurset for godt' : 'Slett kurset') + '</button></p>';
+    if (c.eier === bruker.id) o += '<p><button type="button" class="st-btn g liten" data-h="slettKurs" data-id="' + c.id + '">' + (T.slett === c.id ? 'Bekreft: slett kurset for godt' : 'Slett kurset') + '</button></p>';
     if (f.matRed) o += matRedigerer();
     return o;
+  }
+  // Lærerteam: flere undervisere driver kurset sammen (supabase/oppsett.sql: kurs_team, kurs_legg_til_larer, kurs_fjern_larer).
+  function teamKort(c, f) {
+    if (f.team === undefined) {
+      f.team = null;
+      k.rpc('kurs_team', { k: c.id }).then(sjekk).then(function (l) { f.team = l || []; tegn(); }).catch(function () { f.team = false; tegn(); });
+    }
+    if (f.team === false) return '';
+    var jegEier = c.eier === bruker.id;
+    var o = '<div class="st-kort"><b>👥 Lærerteam</b><p class="st-sm">Alle i teamet kan bygge og drive kurset: moduler, beskjeder, arbeidskrav, oppmøte og oversikt over studentene. ' +
+      (jegEier ? 'Bare du, som opprettet kurset, kan legge til eller fjerne lærere og slette kurset.' : 'Den som opprettet kurset, styrer teamet.') + '</p>';
+    if (!f.team) return o + '<p class="st-sm">Henter …</p></div>';
+    o += '<ul class="st-team">' + f.team.map(function (x) {
+      var kan = jegEier ? !x.eier : x.larer === bruker.id;
+      return '<li>' + esc(studentNavn(x)) + (x.navn ? ' <span class="st-sm">' + esc(x.epost) + '</span>' : '') + (x.eier ? ' <span class="st-sm">(opprettet kurset)</span>' : '') +
+        (kan ? ' <button type="button" class="st-lenke st-sm" data-h="fjernLarer" data-id="' + x.larer + '">' + (f.fjernLarer === x.larer ? 'Bekreft' : (x.larer === bruker.id ? 'Forlat teamet' : 'Fjern')) + '</button>' : '') + '</li>';
+    }).join('') + '</ul>';
+    if (jegEier) o += '<div class="st-rad"><input class="st-felt" type="email" data-nylarer placeholder="E-posten til en annen underviser" value="' + esc(f.nyLarer || '') + '">' +
+      '<button type="button" class="st-btn liten" data-h="leggTilLarer">Legg til</button></div><p class="st-sm">Læreren må ha en konto og være godkjent som underviser.</p>';
+    return o + '</div>';
   }
   function studentNavn(x) { return (x.navn || '').trim() || x.epost; }
   // Den fiktive klassen (bare admin) er en kopi av kurset som robot-elevene bruker (verktoy/fiktiv_klasse). Den står ikke
@@ -3180,6 +3202,22 @@ function studieStart() {
       },
       apneKurs: function () { apneKurs(d.id); },
       slettKurs: function () { slettKurs(d.id); },
+      leggTilLarer: function () {
+        var f = T.fag, felt = document.querySelector('[data-nylarer]'), e = felt ? felt.value.trim() : '';
+        if (!e) return;
+        k.rpc('kurs_legg_til_larer', { k: f.c.id, epost: e }).then(sjekk).then(function (r) {
+          f.nyLarer = ''; f.team = undefined; varsle(r === 'ok' ? 'Læreren er lagt til i teamet.' : String(r)); tegn();
+        }).catch(function (er) { f.nyLarer = e; varsle(feilmelding(er), true); });
+      },
+      fjernLarer: function () {
+        var f = T.fag;
+        if (f.fjernLarer !== d.id) { f.fjernLarer = d.id; tegn(); return; }
+        k.rpc('kurs_fjern_larer', { k: f.c.id, l: d.id }).then(sjekk).then(function () {
+          f.fjernLarer = null;
+          if (d.id === bruker.id) { T.mine = T.mine.filter(function (x) { return x.id !== f.c.id; }); varsle('Du har forlatt lærerteamet.'); ga('kurs'); return; }
+          f.team = undefined; varsle('Læreren er fjernet fra teamet.'); tegn();
+        }).catch(function (er) { varsle(feilmelding(er), true); });
+      },
       visStudent: function () { visStudent(d.id, d.epost); },
       lukkStudent: function () { T.fag.student = null; tegn(); },
       fagFane: function () { T.fag.fane = d.v; T.fag.student = null; if (d.v === 'oppmote') T.fag.opm = null; tegn(); },

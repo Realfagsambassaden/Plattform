@@ -91,8 +91,23 @@ create table if not exists public.kurs_deltaker (
   primary key (kurs, student)
 );
 
+-- Lærerteam (3. des. 2026): flere undervisere kan lage og drive et kurs sammen. Den som opprettet kurset (eier) kan
+-- legge til og fjerne lærere og slette kurset; alle i teamet kan ellers gjøre det samme som eieren.
+create table if not exists public.kurs_larer (
+  kurs     uuid not null references public.kurs (id) on delete cascade,
+  larer    uuid not null references auth.users (id) on delete cascade,
+  lagt_til timestamptz not null default now(),
+  primary key (kurs, larer)
+);
+
 -- Hjelpefunksjoner (security definer, så reglene under ikke går i ring).
+-- er_kurseier: eieren ELLER en lærer i teamet (brukes overalt der læreren har tilgang til kurset).
 create or replace function public.er_kurseier(k uuid) returns boolean
+  language sql stable security definer set search_path = public as
+  $$ select exists (select 1 from kurs where id = k and eier = auth.uid())
+         or exists (select 1 from kurs_larer where kurs = k and larer = auth.uid()) $$;
+-- er_kursansvarlig: bare den som opprettet kurset (lærerteamet og sletting).
+create or replace function public.er_kursansvarlig(k uuid) returns boolean
   language sql stable security definer set search_path = public as
   $$ select exists (select 1 from kurs where id = k and eier = auth.uid()) $$;
 create or replace function public.er_deltaker(k uuid) returns boolean
@@ -105,7 +120,7 @@ create or replace function public.kurs_krever_innsyn(k uuid) returns boolean
 create or replace function public.har_innsyn(s uuid) returns boolean
   language sql stable security definer set search_path = public as
   $$ select exists (select 1 from kurs_deltaker d join kurs k on k.id = d.kurs
-                    where d.student = s and k.eier = auth.uid() and k.krev_innsyn and d.samtykke_innsyn) $$;
+                    where d.student = s and public.er_kurseier(k.id) and k.krev_innsyn and d.samtykke_innsyn) $$;
 
 alter table public.studie_innstillinger enable row level security;
 alter table public.studie_svar          enable row level security;
@@ -134,9 +149,9 @@ drop policy if exists "kurs: lese"   on public.kurs;
 drop policy if exists "kurs: lage"   on public.kurs;
 drop policy if exists "kurs: endre"  on public.kurs;
 drop policy if exists "kurs: slette" on public.kurs;
-create policy "kurs: lese"   on public.kurs for select to authenticated using (eier = auth.uid() or public.er_deltaker(id));
+create policy "kurs: lese"   on public.kurs for select to authenticated using (public.er_kurseier(id) or public.er_deltaker(id));
 create policy "kurs: lage"   on public.kurs for insert to authenticated with check (eier = auth.uid());
-create policy "kurs: endre"  on public.kurs for update to authenticated using (eier = auth.uid()) with check (eier = auth.uid());
+create policy "kurs: endre"  on public.kurs for update to authenticated using (public.er_kurseier(id)) with check (public.er_kurseier(id));
 create policy "kurs: slette" on public.kurs for delete to authenticated using (eier = auth.uid());
 
 -- Påmelding: krever kurset innsyn, må samtykket være gitt. Samtykket kan ikke endres i ettertid; trekk det ved å melde deg av.
@@ -162,7 +177,7 @@ create or replace function public.kurs_oversikt(k uuid)
                  studenter_svar int, forstaelse numeric, presisjon numeric, hurtighet numeric)
   language sql stable security definer set search_path = public as
 $$
-  with ok as (select 1 from kurs where id = k and eier = auth.uid()),
+  with ok as (select 1 where public.er_kurseier(k)),
   deltakere as (select student from kurs_deltaker where kurs = k and exists (select 1 from ok)),
   v as (select u.nettsted, u.tema, count(*)::int n, avg(u.vurdering) snitt
           from studie_ukevurdering u join deltakere d on d.student = u.eier group by 1, 2),
@@ -189,9 +204,9 @@ create or replace function public.kurs_antall(k uuid) returns int
 grant select, insert, update, delete on public.studie_innstillinger, public.studie_svar, public.studie_ukevurdering,
                                          public.kurs, public.kurs_deltaker to authenticated;
 revoke all on public.studie_innstillinger, public.studie_svar, public.studie_ukevurdering, public.kurs, public.kurs_deltaker from anon;
-revoke execute on function public.er_kurseier(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
+revoke execute on function public.er_kurseier(uuid), public.er_kursansvarlig(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
   public.finn_kurs(text), public.kurs_oversikt(uuid), public.kurs_antall(uuid) from public, anon;
-grant execute on function public.er_kurseier(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
+grant execute on function public.er_kurseier(uuid), public.er_kursansvarlig(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
   public.finn_kurs(text), public.kurs_oversikt(uuid), public.kurs_antall(uuid) to authenticated;
 
 -- =====================================================================
@@ -324,7 +339,7 @@ $$
     left join (select a.*, case when a.ki ->> 'vurdering' in ('riktig', 'regnefeil', 'begrep') then a.ki ->> 'vurdering' else a.type end eff,
                       case a.vanskelighet when 'lett' then 1 when 'middels' then 1.5 else 2 end w
                  from studie_svar a) x on x.eier = d.student
-   where d.kurs = k and c.eier = auth.uid() and c.krev_innsyn and d.samtykke_innsyn
+   where d.kurs = k and public.er_kurseier(c.id) and c.krev_innsyn and d.samtykke_innsyn
    group by d.student, u.email, d.pameldt
    order by u.email
 $$;
@@ -344,7 +359,7 @@ create or replace function public.kurs_statistikk(k uuid)
   returns table (nettsted text, tema text, undertema text, studenter int, svar int, forstaelse numeric, presisjon numeric, hurtighet numeric)
   language sql stable security definer set search_path = public as
 $$
-  with deltakere as (select d.student from kurs_deltaker d join kurs c on c.id = d.kurs where d.kurs = k and c.eier = auth.uid()),
+  with deltakere as (select d.student from kurs_deltaker d join kurs c on c.id = d.kurs where d.kurs = k and public.er_kurseier(c.id)),
   x as (select a.*, case when a.ki ->> 'vurdering' in ('riktig', 'regnefeil', 'begrep') then a.ki ->> 'vurdering' else a.type end eff,
                case a.vanskelighet when 'lett' then 1 when 'middels' then 1.5 else 2 end w
           from studie_svar a join deltakere d on d.student = a.eier)
@@ -448,7 +463,7 @@ $$
     from kurs c join kurs_deltaker d on d.kurs = c.id join auth.users u on u.id = d.student
     join ovelser o on o.kurs = c.id
     left join studie_quiz q on q.eier = d.student and q.ovelse = o.id
-   where c.id = k and c.eier = auth.uid()
+   where c.id = k and public.er_kurseier(c.id)
    group by d.student, u.email, o.id
    order by u.email
 $$;
@@ -477,7 +492,7 @@ create or replace function public.finn_kurs(k text)
 -- Påmeldte studenter ser ikke utkastet: kurs: lese gjelder deltakere bare for publiserte fag.
 drop policy if exists "kurs: lese" on public.kurs;
 create policy "kurs: lese" on public.kurs for select to authenticated
-  using (eier = auth.uid() or (status = 'publisert' and public.er_deltaker(id)));
+  using (public.er_kurseier(id) or (status = 'publisert' and public.er_deltaker(id)));
 
 -- =====================================================================
 -- Forespørsel om underviser-tilgang uten kode. Brukeren er student til administratoren godkjenner.
@@ -774,7 +789,7 @@ create or replace function public.kurs_innsikt(k uuid, deler text[], siden times
                  feilsvar jsonb, tilbakemeldinger jsonb)
   language sql stable security definer set search_path = public as
 $$
-  with deltakere as (select d.student from kurs_deltaker d join kurs c on c.id = d.kurs where d.kurs = k and c.eier = auth.uid()),
+  with deltakere as (select d.student from kurs_deltaker d join kurs c on c.id = d.kurs where d.kurs = k and public.er_kurseier(c.id)),
   x as (select a.* from studie_svar a join deltakere d on d.student = a.eier
          where a.opprettet >= siden and (a.nettsted || '/' || a.tema || '/' || a.undertema) = any (deler))
   select x.sporsmal, min(x.nettsted), min(x.tema), min(x.undertema), count(distinct x.eier)::int, count(*)::int,
@@ -1173,3 +1188,53 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.handskrift_laering() from public;
 grant execute on function public.handskrift_laering() to authenticated;
+
+
+-- =====================================================================
+-- Lærerteam (3. des. 2026). Tabellen kurs_larer står øverst (ved kurs). Eieren legger til lærere med e-post; bare
+-- brukere som er undervisere (eller admin) kan legges til. Alle i teamet ser hverandre; en lærer kan forlate teamet selv.
+alter table public.kurs_larer enable row level security;
+drop policy if exists "kurs_larer: lese" on public.kurs_larer;
+create policy "kurs_larer: lese" on public.kurs_larer for select to authenticated using (public.er_kurseier(kurs));
+grant select on public.kurs_larer to authenticated;
+revoke all on public.kurs_larer from anon;
+
+create or replace function public.mine_laererkurs()
+  returns setof public.kurs language sql stable security definer set search_path = public as
+  $$ select * from kurs where eier = auth.uid() or id in (select kurs from kurs_larer where larer = auth.uid()) order by opprettet $$;
+
+create or replace function public.kurs_team(k uuid)
+  returns table (larer uuid, epost text, navn text, eier boolean)
+  language sql stable security definer set search_path = public, auth as
+$$
+  select u.id, u.email::text, coalesce((select p.navn from profiler p where p.id = u.id), ''), u.id = c.eier
+    from kurs c join auth.users u on u.id = c.eier or u.id in (select l.larer from kurs_larer l where l.kurs = c.id)
+   where c.id = k and public.er_kurseier(k)
+   order by (u.id = c.eier) desc, u.email
+$$;
+
+create or replace function public.kurs_legg_til_larer(k uuid, epost text) returns text
+  language plpgsql security definer set search_path = public, auth as
+$$
+declare ny uuid;
+begin
+  if not public.er_kursansvarlig(k) then raise exception 'Bare den som opprettet kurset kan legge til lærere.'; end if;
+  select u.id into ny from auth.users u where lower(u.email) = lower(trim(epost));
+  if ny is null then raise exception 'Fant ingen bruker med den e-posten. Be læreren lage en konto først.'; end if;
+  if coalesce((select rolle from profiler where id = ny), 'student') not in ('underviser', 'admin') then
+    raise exception 'Brukeren er ikke underviser ennå. Gi en underviserkode først (Min side).'; end if;
+  if ny = (select eier from kurs where id = k) then return 'Det er deg selv.'; end if;
+  insert into kurs_larer (kurs, larer) values (k, ny) on conflict do nothing;
+  return 'ok';
+end $$;
+
+create or replace function public.kurs_fjern_larer(k uuid, l uuid) returns void
+  language plpgsql security definer set search_path = public as
+$$
+begin
+  if not (public.er_kursansvarlig(k) or l = auth.uid()) then raise exception 'ikke tillatt'; end if;
+  delete from kurs_larer where kurs = k and larer = l;
+end $$;
+
+revoke execute on function public.mine_laererkurs(), public.kurs_team(uuid), public.kurs_legg_til_larer(uuid, text), public.kurs_fjern_larer(uuid, uuid) from public, anon;
+grant execute on function public.mine_laererkurs(), public.kurs_team(uuid), public.kurs_legg_til_larer(uuid, text), public.kurs_fjern_larer(uuid, uuid) to authenticated;
