@@ -169,7 +169,7 @@ drop policy if exists "kurs: lese"   on public.kurs;
 drop policy if exists "kurs: lage"   on public.kurs;
 drop policy if exists "kurs: endre"  on public.kurs;
 drop policy if exists "kurs: slette" on public.kurs;
-create policy "kurs: lese"   on public.kurs for select to authenticated using (public.er_kurseier(id) or public.er_deltaker(id));
+create policy "kurs: lese"   on public.kurs for select to authenticated using (eier = auth.uid() or public.er_kurseier(id) or public.er_deltaker(id));
 create policy "kurs: lage"   on public.kurs for insert to authenticated with check (eier = auth.uid());
 create policy "kurs: endre"  on public.kurs for update to authenticated using (public.er_kursredaktor(id)) with check (public.er_kursredaktor(id));
 create policy "kurs: slette" on public.kurs for delete to authenticated using (eier = auth.uid());
@@ -510,9 +510,11 @@ create or replace function public.finn_kurs(k text)
   $$ select id, navn, krev_innsyn from kurs where kode = upper(trim(k)) and status = 'publisert' $$;
 
 -- Påmeldte studenter ser ikke utkastet: kurs: lese gjelder deltakere bare for publiserte fag.
+-- «eier = auth.uid()» må stå direkte: når et kurs lages (insert … returning), ser ikke er_kurseier() den nye raden ennå,
+-- og da ble det «new row violates row-level security policy» (feil fra 3. des. 2026, etter lærerteamet).
 drop policy if exists "kurs: lese" on public.kurs;
 create policy "kurs: lese" on public.kurs for select to authenticated
-  using (public.er_kurseier(id) or (status = 'publisert' and public.er_deltaker(id)));
+  using (eier = auth.uid() or public.er_kurseier(id) or (status = 'publisert' and public.er_deltaker(id)));
 
 -- =====================================================================
 -- Forespørsel om underviser-tilgang uten kode. Brukeren er student til administratoren godkjenner.
