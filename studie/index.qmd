@@ -94,6 +94,8 @@ toc: false
 .studie .st-trekant-ramme { display: flex; justify-content: center; margin: .4rem 0; }
 .studie .st-trekant { width: 100%; max-width: 300px; height: auto; overflow: visible; }
 .studie .st-trekant.liten { max-width: 200px; }
+.studie .st-trekant.mini { width: 64px; max-width: 64px; flex: none; } .studie .st-trekant.mini .skar { stroke-width: 1.6; }
+.studie .st-minitrekant { display: flex; align-items: center; gap: .5rem; line-height: 1.15; } .studie .st-minitrekant .st-sm { white-space: nowrap; }
 .studie .st-trekant .nett { fill: none; stroke: var(--bs-border-color); stroke-width: 1; }
 .studie .st-trekant .nett:last-of-type { stroke-width: 1.6; }
 .studie .st-trekant .akse { stroke: var(--bs-border-color); stroke-width: 1; stroke-dasharray: 2 3; }

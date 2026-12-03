@@ -163,7 +163,6 @@ function studieStart() {
     return { n: l.length, f: v / sv, p: tanke ? rett / tanke : null, h: rett ? fort / rett : null, ki: ki };
   }
   var mineSvar = function (t, u) { return T.svar.filter(function (s) { return s.nettsted === NETTSTED && s.tema === t && (!u || s.undertema === u); }); };
-  function stolpe(navn, v, kl) { return '<div class="st-stolpe"><span class="st-ord ' + kl + '">' + navn + '</span><div class="st-bar"><i class="' + kl + '" style="width:' + (v == null ? 0 : Math.round(v * 100)) + '%"></i></div><span class="st-sm">' + pst(v) + '</span></div>'; }
   // Kunnskapsprofilen som trekant (som et radardiagram): Forståelse øverst, Presisjon nede til høyre, Hurtighet nede til venstre.
   // Rutenett ved 25/50/75/100 %, fylt trekant for studentens skår. stor = false gir en liten utgave (undertemaer).
   function trekant(s, stor) {
@@ -186,7 +185,19 @@ function studieStart() {
     });
     return '<div class="st-trekant-ramme">' + o + '</svg></div>';
   }
-  function stolper(s) { return stolpe('Forståelse', s.f, 'f') + stolpe('Presisjon', s.p, 'p') + stolpe('Hurtighet', s.h, 'h'); }
+  // Liten trekant uten tekst (tabellen over studentene), med prosentene ved siden av i fargene.
+  function trekantMini(s) {
+    var W = 64, H = 58, cx = W / 2, cy = H * .58, R = H * .42;
+    var akser = [{ v: s.f, kl: 'f', a: -90 }, { v: s.p, kl: 'p', a: 30 }, { v: s.h, kl: 'h', a: 150 }];
+    var pkt = function (a, r2) { var t = a * Math.PI / 180; return [cx + r2 * Math.cos(t), cy + r2 * Math.sin(t)]; };
+    var poly = function (f) { return akser.map(function (x) { return pkt(x.a, R * f(x)).map(function (n) { return n.toFixed(1); }).join(','); }).join(' '); };
+    var o = '<svg class="st-trekant mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+    [.5, 1].forEach(function (g) { o += '<polygon class="nett" points="' + poly(function () { return g; }) + '"/>'; });
+    o += '<polygon class="skar" points="' + poly(function (x) { return x.v == null ? 0 : Math.max(.03, x.v); }) + '"/>';
+    akser.forEach(function (x) { var p = pkt(x.a, R * (x.v == null ? 0 : Math.max(.03, x.v))); o += '<circle class="prikk ' + x.kl + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.5"/>'; });
+    return '<div class="st-minitrekant" role="img" aria-label="Forståelse ' + pst(s.f) + ', presisjon ' + pst(s.p) + ', hurtighet ' + pst(s.h) + '">' + o + '</svg>' +
+      '<span class="st-sm"><span class="st-ord f">' + pst(s.f) + '</span><br><span class="st-ord p">' + pst(s.p) + '</span><br><span class="st-ord h">' + pst(s.h) + '</span></span></div>';
+  }
   function profilRader() {
     var r = [];
     valgt().forEach(function (t) { Object.keys(S[t].undertemaer).forEach(function (u) { var s = skar(mineSvar(t, u)); if (s) r.push({ t: t, u: u, s: s }); }); });
@@ -2639,12 +2650,12 @@ function studieStart() {
           return sort === 'sist_aktiv' || sort === 'svar' ? (Date.parse(b[sort]) || +b[sort] || 0) - (Date.parse(a[sort]) || +a[sort] || 0) : x - y;
         });
         var th = function (k2, navn, kl) { return '<th><button type="button" class="st-sorter' + (sort === k2 ? ' pa' : '') + (kl ? ' st-ord ' + kl : '') + '" data-h="sorter" data-v="' + k2 + '">' + navn + '</button></th>'; };
-        var celle = function (v, kl) { return '<td><div class="st-minibar"><i class="' + kl + '" style="width:' + (v == null ? 0 : Math.round(v * 100)) + '%"></i></div><span class="st-sm">' + pst(v) + '</span></td>'; };
         return o + '<p class="st-sm">' + f.deltakere.length + ' studenter har godtatt innsyn. Klikk på en student for å se hele profilen. Klikk på en overskrift for å sortere (svakest først).</p>' +
-          '<div class="st-tabell-ramme"><table class="st-tabell"><thead><tr>' + th('epost', 'Student') + th('svar', 'Svar') + th('sist_aktiv', 'Sist aktiv') + th('forstaelse', 'Forståelse', 'f') + th('presisjon', 'Presisjon', 'p') + th('hurtighet', 'Hurtighet', 'h') + '</tr></thead><tbody>' +
+          '<div class="st-tabell-ramme"><table class="st-tabell"><thead><tr>' + th('epost', 'Student') + th('svar', 'Svar') + th('sist_aktiv', 'Sist aktiv') + '<th>Kunnskapsprofil<br><span class="st-sm">sorter: ' + ['forstaelse', 'presisjon', 'hurtighet'].map(function (k2, i) {
+            var kl = 'fph'[i]; return '<button type="button" class="st-sorter' + (sort === k2 ? ' pa' : '') + ' st-ord ' + kl + '" data-h="sorter" data-v="' + k2 + '">' + ['Forståelse', 'Presisjon', 'Hurtighet'][i] + '</button>'; }).join(' · ') + '</span></th></tr></thead><tbody>' +
           liste.map(function (s) {
             return '<tr class="st-klikk" data-h="visStudent" data-id="' + s.student + '" data-epost="' + esc(studentNavn(s)) + '" tabindex="0"><td>' + esc(studentNavn(s)) + '<br><span class="st-sm">' + (s.navn ? esc(s.epost) + ' · ' : '') + 'påmeldt ' + dato(s.pameldt) + '</span></td><td>' + s.svar + '</td><td>' + dato(s.sist_aktiv) + '</td>' +
-              celle(tal(s.forstaelse), 'f') + celle(tal(s.presisjon), 'p') + celle(tal(s.hurtighet), 'h') + '</tr>';
+              '<td>' + trekantMini({ f: tal(s.forstaelse), p: tal(s.presisjon), h: tal(s.hurtighet) }) + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }
       // statistikk
