@@ -2,7 +2,7 @@
 # (kilde: utvalg, se verktoy/tema.py). Temasidene er generelle (AGENTS.md §3). Alt om emnet hører hjemme her.
 # Bygd fra den felles pensumlista på Canvas («Felles IFYX1002 Pensumliste (mekanikk + elmag)», lest 3. des. 2026),
 # og Bens plan: undervisning hver onsdag, uke 2–8 mekanikk, så elmag, påske i uke 12, 14 undervisningsuker
-# og en repetisjonsuke til slutt. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
+# og en repetisjonsuke til slutt. Bevegelsesmengden kommer først i dynamikken (uke 4), som i TRES-fysikken. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
 # én modul per kapittel her, og «tekst» blir notatet til uka (maks ca. 200 tegn).
 # Sider der pensumlista sier «ikke pensum» for hele innholdet, er tatt ut: massesenter, statisk likevekt, dreieimpuls,
 # dielektrikum, Gauss' lov og induktans (de tre siste er ikke med i kapitlene på lista).
@@ -36,18 +36,20 @@ kapitler:
   - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
-- tittel: Newtons lover
+- tittel: Bevegelsesmengde, kraft og Newtons lover
   uke: 4
   sider:
+  - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/01-newtons-lover.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
-- tittel: Anvendelser av Newtons lover
+- tittel: Anvendelser av Newtons lover og bevaring av bevegelsesmengde
   uke: 5
-  tekst: 'Ikke pensum: friksjon på atomnivå og akselererte referansesystemer.'
+  tekst: 'Ikke pensum: friksjon på atomnivå, akselererte referansesystemer, støt og eksplosjoner i flere dimensjoner.'
   sider:
   - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
+  - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
 - tittel: Arbeid og energi
   uke: 6
   tekst: 'Ikke pensum: konservative og ikke-konservative krefter, potensialdiagrammer og energikilder.'
@@ -55,11 +57,10 @@ kapitler:
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
-- tittel: Bevegelsesmengde og støt
+- tittel: Støt
   uke: 7
   tekst: 'Ikke pensum: støt i flere dimensjoner, massesenter og rakettframdrift.'
   sider:
-  - ingeniorfysikk/kapitler/05-bevegelsesmengde/01-bevegelsesmengde-og-kraftstot.qmd
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
 - tittel: Rotasjon og rulling
   uke: 8
