@@ -6,7 +6,8 @@
 # Bygd fra den felles pensumlista på Canvas («Felles IFYX1002 Pensumliste (mekanikk + elmag)», lest 3. des. 2026),
 # og Bens plan: undervisning hver onsdag, uke 2–8 mekanikk, så elmag, påske i uke 12, 14 undervisningsuker
 # og en repetisjonsuke til slutt. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
-# én modul per kapittel her, og «tekst» blir notatet til uka (maks ca. 200 tegn).
+# én modul per kapittel her, og «tekst» blir notatet til uka (maks ca. 200 tegn). «okter» deler uka i to økter
+# (før og etter lunsj), hver med lesing, video og oppgaver.
 # Sider der pensumlista sier «ikke pensum» for hele innholdet, er tatt ut: massesenter, statisk likevekt (OpenStax kap. 12), dreieimpuls,
 # dielektrikum, Gauss' lov og induktans (de tre siste er ikke med i kapitlene på lista).
 id: ifya1002
@@ -26,108 +27,164 @@ kapitler:
 - tittel: 'Introduksjon, rettlinjet bevegelse og bevegelse i planet'
   uke: 2
   tekst: 'Orientering: dimensjonsanalyse. Ikke pensum: overslag og Fermi-beregninger, relativ bevegelse.'
-  sider:
-  - ingeniorfysikk/kapitler/01-introduksjon/01-hva-er-fysikk.qmd
-  - ingeniorfysikk/kapitler/01-introduksjon/02-enheter.qmd
-  - ingeniorfysikk/kapitler/01-introduksjon/03-signifikante-sifre.qmd
-  - ingeniorfysikk/kapitler/01-introduksjon/04-vektorer.qmd
-  - ingeniorfysikk/kapitler/02-kinematikk/01-posisjon-fart-akselerasjon.qmd
-  - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
-  - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
+  okter:
+  - tittel: 'Strekning, fart og akselerasjon, og dekomponering av vektorer'
+    sider:
+    - ingeniorfysikk/kapitler/01-introduksjon/01-hva-er-fysikk.qmd
+    - ingeniorfysikk/kapitler/01-introduksjon/02-enheter.qmd
+    - ingeniorfysikk/kapitler/01-introduksjon/03-signifikante-sifre.qmd
+    - ingeniorfysikk/kapitler/01-introduksjon/04-vektorer.qmd
+    - ingeniorfysikk/kapitler/02-kinematikk/01-posisjon-fart-akselerasjon.qmd
+  - tittel: 'Utled bevegelseslikningene for konstant akselerasjon. Eksempler: fritt fall, skrått kast og akselerasjon som ikke er konstant'
+    sider:
+    - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
+    - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
 - tittel: 'Sirkelbevegelse og rotasjon'
   uke: 3
-  sider:
-  - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
-  - ingeniorfysikk/kapitler/02-kinematikk/05-rotasjonskinematikk.qmd
+  okter:
+  - tittel: 'Sirkelbevegelse'
+    sider:
+    - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
+  - tittel: 'Rotasjonskinematikk'
+    sider:
+    - ingeniorfysikk/kapitler/02-kinematikk/05-rotasjonskinematikk.qmd
 - tittel: 'Fra bevegelsesmengde til Newtons lover'
   uke: 4
-  sider:
-  - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/01-newtons-lover.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
+  okter:
+  - tittel: 'Bevegelsesmengde, kraft og Newtons lover'
+    sider:
+    - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
+    - ingeniorfysikk/kapitler/03-dynamikk/01-newtons-lover.qmd
+  - tittel: 'Krefter i planet'
+    sider:
+    - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
 - tittel: 'Krefter i bruk: friksjon, snorer, sirkelbevegelse og luftmotstand'
   uke: 5
   tekst: 'Ikke pensum: friksjon på atomnivå og akselererte referansesystemer.'
-  sider:
-  - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
+  okter:
+  - tittel: 'Friksjon, fjærer og trinser'
+    sider:
+    - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
+  - tittel: 'Sirkelbevegelse og krefter, luftmotstand'
+    sider:
+    - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
+    - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
 - tittel: 'Rotasjonsdynamikk og rulling'
   uke: 6
   tekst: 'Ikke pensum: kryssprodukter i rotasjon, statisk likevekt, dreieimpuls og spinn.'
-  sider:
-  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/01-kraftmoment-og-treghetsmoment.qmd
-  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/02-rulling.qmd
+  okter:
+  - tittel: 'Kraftmoment og treghetsmoment'
+    sider:
+    - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/01-kraftmoment-og-treghetsmoment.qmd
+  - tittel: 'Rulling'
+    sider:
+    - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/02-rulling.qmd
 - tittel: 'Bevaringslover: bevegelsesmengde, arbeid og energi'
   uke: 7
   tekst: 'Ikke pensum: konservative krefter, potensialdiagrammer, energikilder.'
-  sider:
-  - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
-  - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
-  - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
-  - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
+  okter:
+  - tittel: 'Bevaring av bevegelsesmengde'
+    sider:
+    - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
+  - tittel: 'Arbeid, energi og effekt'
+    sider:
+    - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
+    - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
+    - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
 - tittel: 'Bevaringslover: støt, energi med rotasjon og rulling'
   uke: 8
   tekst: 'Ikke pensum: støt i flere dimensjoner. Oppsummering av mekanikken.'
-  sider:
-  - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
-  - ingeniorfysikk/kapitler/04-arbeid-og-energi/04-rotasjonsenergi.qmd
-  - ingeniorfysikk/kapitler/04-arbeid-og-energi/05-energibevaring-med-rulling.qmd
-- tittel: Elektrisk ladning og felt
+  okter:
+  - tittel: 'Støt'
+    sider:
+    - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
+  - tittel: 'Energi med rotasjon og rulling'
+    sider:
+    - ingeniorfysikk/kapitler/04-arbeid-og-energi/04-rotasjonsenergi.qmd
+    - ingeniorfysikk/kapitler/04-arbeid-og-energi/05-energibevaring-med-rulling.qmd
+- tittel: 'Elektrisk ladning og felt'
   uke: 9
   tekst: 'Ikke pensum: elektriske dipoler.'
-  sider:
-  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/01-elektrisk-ladning.qmd
-  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/02-coulombs-lov.qmd
-  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/03-elektrisk-felt.qmd
-  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04-felt-fra-flere-ladninger.qmd
-  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04b-kontinuerlige-ladningsfordelinger.qmd
-  - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/05-ladning-i-homogent-felt.qmd
-- tittel: Elektrisk potensial
+  okter:
+  - tittel: 'Ladning, Coulombs lov og elektrisk felt'
+    sider:
+    - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/01-elektrisk-ladning.qmd
+    - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/02-coulombs-lov.qmd
+    - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/03-elektrisk-felt.qmd
+  - tittel: 'Felt fra flere ladninger og ladningsfordelinger, homogent felt'
+    sider:
+    - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04-felt-fra-flere-ladninger.qmd
+    - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04b-kontinuerlige-ladningsfordelinger.qmd
+    - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/05-ladning-i-homogent-felt.qmd
+- tittel: 'Elektrisk potensial'
   uke: 10
   tekst: 'Ikke pensum: potensial fra kontinuerlige fordelinger, felt fra potensial, ekvipotensialflater.'
-  sider:
-  - ingeniorfysikk/kapitler/12-elektrisk-potensial/01-elektrisk-potensiell-energi.qmd
-  - ingeniorfysikk/kapitler/12-elektrisk-potensial/02-elektrisk-potensial-og-spenning.qmd
-- tittel: Kondensatorer
+  okter:
+  - tittel: 'Elektrisk potensiell energi'
+    sider:
+    - ingeniorfysikk/kapitler/12-elektrisk-potensial/01-elektrisk-potensiell-energi.qmd
+  - tittel: 'Potensial og spenning'
+    sider:
+    - ingeniorfysikk/kapitler/12-elektrisk-potensial/02-elektrisk-potensial-og-spenning.qmd
+- tittel: 'Kondensatorer'
   uke: 11
   tekst: 'Ikke pensum: kulekondensatorer og dielektrikum.'
-  sider:
-  - ingeniorfysikk/kapitler/13-kondensatorer/01-kapasitans.qmd
-  - ingeniorfysikk/kapitler/13-kondensatorer/02-serie-og-parallell.qmd
-  - ingeniorfysikk/kapitler/13-kondensatorer/03-energi-i-kondensator.qmd
+  okter:
+  - tittel: 'Kapasitans'
+    sider:
+    - ingeniorfysikk/kapitler/13-kondensatorer/01-kapasitans.qmd
+  - tittel: 'Serie og parallell, energi'
+    sider:
+    - ingeniorfysikk/kapitler/13-kondensatorer/02-serie-og-parallell.qmd
+    - ingeniorfysikk/kapitler/13-kondensatorer/03-energi-i-kondensator.qmd
 - tittel: Påske – ingen undervisning
   uke: 12
-- tittel: Strøm og likestrømskretser
+- tittel: 'Strøm og likestrømskretser'
   uke: 13
-  sider:
-  - ingeniorfysikk/kapitler/14-strom-og-kretser/01-elektrisk-strom.qmd
-  - ingeniorfysikk/kapitler/14-strom-og-kretser/02-resistans-og-resistivitet.qmd
-  - ingeniorfysikk/kapitler/14-strom-og-kretser/03-emf-og-indre-resistans.qmd
-  - ingeniorfysikk/kapitler/14-strom-og-kretser/04-kirchhoffs-lover.qmd
-  - ingeniorfysikk/kapitler/14-strom-og-kretser/05-elektrisk-effekt.qmd
-  - ingeniorfysikk/kapitler/14-strom-og-kretser/06-rc-kretser.qmd
-- tittel: Magnetiske krefter og felt
+  okter:
+  - tittel: 'Strøm, resistans og emf'
+    sider:
+    - ingeniorfysikk/kapitler/14-strom-og-kretser/01-elektrisk-strom.qmd
+    - ingeniorfysikk/kapitler/14-strom-og-kretser/02-resistans-og-resistivitet.qmd
+    - ingeniorfysikk/kapitler/14-strom-og-kretser/03-emf-og-indre-resistans.qmd
+  - tittel: 'Kirchhoffs lover, effekt og RC-kretser'
+    sider:
+    - ingeniorfysikk/kapitler/14-strom-og-kretser/04-kirchhoffs-lover.qmd
+    - ingeniorfysikk/kapitler/14-strom-og-kretser/05-elektrisk-effekt.qmd
+    - ingeniorfysikk/kapitler/14-strom-og-kretser/06-rc-kretser.qmd
+- tittel: 'Magnetiske krefter og felt'
   uke: 14
-  sider:
-  - ingeniorfysikk/kapitler/15-magnetiske-krefter/01-magnetfelt.qmd
-  - ingeniorfysikk/kapitler/15-magnetiske-krefter/02-kraft-pa-ladning.qmd
-  - ingeniorfysikk/kapitler/15-magnetiske-krefter/03-kraft-pa-leder.qmd
-  - ingeniorfysikk/kapitler/15-magnetiske-krefter/04-dreiemoment-pa-stromsloyfe.qmd
-- tittel: Kilder til magnetfelt
+  okter:
+  - tittel: 'Magnetfelt og kraft på ladning'
+    sider:
+    - ingeniorfysikk/kapitler/15-magnetiske-krefter/01-magnetfelt.qmd
+    - ingeniorfysikk/kapitler/15-magnetiske-krefter/02-kraft-pa-ladning.qmd
+  - tittel: 'Kraft på leder og dreiemoment på strømsløyfe'
+    sider:
+    - ingeniorfysikk/kapitler/15-magnetiske-krefter/03-kraft-pa-leder.qmd
+    - ingeniorfysikk/kapitler/15-magnetiske-krefter/04-dreiemoment-pa-stromsloyfe.qmd
+- tittel: 'Kilder til magnetfelt'
   uke: 15
-  sider:
-  - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/01-biot-savarts-lov.qmd
-  - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/02-kraft-mellom-ledere.qmd
-  - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/03-amperes-lov.qmd
-  - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/04-solenoide.qmd
-  - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/05-magnetisme-i-materialer.qmd
-- tittel: Elektromagnetisk induksjon
+  okter:
+  - tittel: 'Biot–Savarts lov og kraft mellom ledere'
+    sider:
+    - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/01-biot-savarts-lov.qmd
+    - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/02-kraft-mellom-ledere.qmd
+  - tittel: 'Ampères lov, solenoide og magnetisme i materialer'
+    sider:
+    - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/03-amperes-lov.qmd
+    - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/04-solenoide.qmd
+    - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/05-magnetisme-i-materialer.qmd
+- tittel: 'Elektromagnetisk induksjon'
   uke: 16
-  sider:
-  - ingeniorfysikk/kapitler/17-induksjon/01-faraday-og-lenz.qmd
-  - ingeniorfysikk/kapitler/17-induksjon/02-bevegelses-emf.qmd
-  - ingeniorfysikk/kapitler/17-induksjon/03-generator-og-motor.qmd
+  okter:
+  - tittel: 'Faradays og Lenz’ lov'
+    sider:
+    - ingeniorfysikk/kapitler/17-induksjon/01-faraday-og-lenz.qmd
+  - tittel: 'Bevegelsesindusert emf, generator og motor'
+    sider:
+    - ingeniorfysikk/kapitler/17-induksjon/02-bevegelses-emf.qmd
+    - ingeniorfysikk/kapitler/17-induksjon/03-generator-og-motor.qmd
 - tittel: Repetisjon
   uke: 17
   tekst: 'Repetisjon og eksamenstrening.'
