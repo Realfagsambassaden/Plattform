@@ -125,13 +125,17 @@ function studieStart() {
       k.from('studie_svar').select('*').eq('eier', bruker.id).order('opprettet').limit(5000).then(sjekk),
       k.from('studie_ukevurdering').select('*').eq('eier', bruker.id).then(sjekk),
       k.from('kurs_deltaker').select('kurs, samtykke_innsyn, pameldt, kursinfo:kurs ( id, navn, krev_innsyn, temaer, beskrivelse, moduler, ramme, elementer )').eq('student', bruker.id).then(sjekk),
-      // Egne kurs og kurs der du er i lærerteamet (mine_laererkurs); uten den SQL-en: bare egne.
-      k.rpc('mine_laererkurs').then(sjekk).catch(function () { return k.from('kurs').select('*').eq('eier', bruker.id).order('opprettet').then(sjekk); }),
+      // Egne kurs og kurs der du er i lærerteamet (mine_laererkurs); uten den SQL-en: bare egne. Først gjøres ventende
+      // invitasjoner til lærerteam (til e-posten din) om til plasser i teamet (bruk_invitasjoner).
+      k.rpc('bruk_invitasjoner').then(function () {}, function () {}).then(function () { return k.rpc('mine_laererkurs').then(sjekk); })
+        .catch(function () { return k.from('kurs').select('*').eq('eier', bruker.id).order('opprettet').then(sjekk); }),
       // Øvinger kom senere: mangler tabellene (SQL ikke kjørt ennå), virker resten likevel.
       k.from('ovelser').select('*').order('opprettet').then(sjekk).catch(function () { return []; }),
       k.from('studie_quiz').select('*').eq('eier', bruker.id).then(sjekk).catch(function () { return []; }),
       k.from('profiler').select('navn').eq('id', bruker.id).maybeSingle().then(function (r) { T.navn = ((r && r.data && r.data.navn) || '').trim(); }, function () {}),
       k.rpc('apne_kurs').then(function (r) { T.apne = (r && r.data) || []; }, function () { T.apne = []; }),
+      // Rollen din i lærerteamene (faglarer / hovedhjelpelarer / hjelpelarer). Eieren av et kurs er faglærer.
+      k.from('kurs_larer').select('kurs, rolle').eq('larer', bruker.id).then(function (r) { T.kursroller = {}; ((r && r.data) || []).forEach(function (x) { T.kursroller[x.kurs] = x.rolle || 'hjelpelarer'; }); }, function () { T.kursroller = {}; }),
     ]).then(function (r) {
       T.ovelser = r[5] || []; T.quizer = r[6] || [];
       T.inn = r[0] || { valgt: [], modus: 'alle', repetisjon: true, varsler: true, niva: {} };
@@ -139,7 +143,7 @@ function studieStart() {
       T.svar = r[1].map(fraRad);
       T.ukevurd = {}; r[2].forEach(function (x) { if (x.nettsted === NETTSTED) T.ukevurd[x.tema] = x.vurdering; });
       T.deltar = r[3]; T.mine = r[4];
-      if (!erUnderviser() || T.eksempel) return;
+      if (!erLarer() || T.eksempel) return;
       return Promise.all(T.mine.map(function (c) { return k.rpc('kurs_antall', { k: c.id }).then(function (x) { c.antall = x.data; }); }));
     });
   }
@@ -798,6 +802,15 @@ function studieStart() {
 
   // ---------------------------------------------------------------- fag (tabellen kurs)
   var erUnderviser = function () { return T.rolle === 'underviser' || T.rolle === 'admin'; };
+  // Lærer i minst ett kurs: underviser, eller med i et lærerteam (f.eks. en hjelpelærer med studentkonto).
+  var erLarer = function () { return erUnderviser() || (T.mine || []).length > 0; };
+  // Rollen i et kurs: eieren og faglærere styrer teamet; hovedhjelpelærere får også beskjeder og opplegg; hjelpelærere
+  // ser studentene og statistikken og tar oppmøte (supabase/oppsett.sql: er_kursansvarlig, er_kursredaktor, er_kurseier).
+  var ROLLER = [['faglarer', 'Faglærer', 'Faglærere'], ['hovedhjelpelarer', 'Hovedhjelpelærer', 'Hovedhjelpelærere'], ['hjelpelarer', 'Hjelpelærer', 'Hjelpelærere']];
+  function rollenavn(r) { var x = ROLLER.find(function (y) { return y[0] === r; }); return x ? x[1] : 'Lærer'; }
+  function minKursrolle(c) { return !c ? 'hjelpelarer' : c.eier === bruker.id ? 'faglarer' : ((T.kursroller || {})[c.id] || (T.kursroller ? 'hjelpelarer' : 'faglarer')); }
+  function kanRedigereKurs(c) { return minKursrolle(c) !== 'hjelpelarer'; }
+  function styrerTeam(c) { return minKursrolle(c) === 'faglarer'; }
   function lagKode() { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
   function lagKurs() {
     var navn = document.getElementById('st-kursnavn').value.trim(), krev = document.getElementById('st-kurskrev').checked;
@@ -844,7 +857,9 @@ function studieStart() {
     if (!c) return ga('kurs');
     var samme = T.fag && T.fag.c.id === id;
     var u0 = fraFag(c);
-    T.fag = { c: c, fane: fane || (samme ? T.fag.fane : 'design'), u: u0, steg: samme ? T.fag.steg : (u0.moduler.length ? 'moduler' : 'start'), laster: true };
+    var fane0 = fane || (samme ? T.fag.fane : 'design');
+    if (!kanRedigereKurs(c) && (fane0 === 'design' || fane0 === 'ovinger')) fane0 = 'oppmote';   // hjelpelærer
+    T.fag = { c: c, fane: fane0, u: u0, steg: samme ? T.fag.steg : (u0.moduler.length ? 'moduler' : 'start'), laster: true };
     ga('fag');
     Promise.all([k.rpc('kurs_oversikt', { k: id }).then(sjekk), k.rpc('kurs_statistikk', { k: id }).then(sjekk),
                  c.krev_innsyn ? k.rpc('kurs_deltakere', { k: id }).then(sjekk) : Promise.resolve([]),
@@ -1182,32 +1197,63 @@ function studieStart() {
     o += '<button type="button" class="st-nymodul" data-h="nyModul">+ Ny modul</button> <button type="button" class="st-nymodul" data-h="nyEksamenModul" title="To uker på slutten der Dashman er i fase 4 (selvstendig) og studentene trener på tidligere eksamensoppgaver i eksamensmodus">+ Eksamenstrening (nivå 4)</button></div></div>';
     o += '<div class="st-bygg-bunn">' + (c.status === 'publisert' ? '<p class="st-sm">Kurset er publisert. Endringer lagres og vises for studentene med en gang. Løypa oppdateres når du trykker «Publiser» på nytt.</p><button type="button" class="st-btn g" data-h="publiser">Oppdater løypa</button>'
       : '<button type="button" class="st-btn" data-h="publiser">Publiser for studentene</button><p class="st-sm">Til da er kurset et utkast, og studentene finner det ikke med koden.</p>') + '</div>';
-    o += teamKort(c, f);
     o += '<div class="st-kort"><label class="st-valg"><input type="checkbox" data-h="apenKursValg"' + (c.apen ? ' checked' : '') + (c.status === 'publisert' ? '' : ' disabled') + '> <b>Åpent kurs</b>: vises i lista over åpne kurs i studieappen, og alle kan melde seg på uten kode</label>' +
       (c.status === 'publisert' ? '' : '<p class="st-sm">Publiser kurset først.</p>') + '</div>';
     if (c.eier === bruker.id) o += '<p><button type="button" class="st-btn g liten" data-h="slettKurs" data-id="' + c.id + '">' + (T.slett === c.id ? 'Bekreft: slett kurset for godt' : 'Slett kurset') + '</button></p>';
     if (f.matRed) o += matRedigerer();
     return o;
   }
-  // Lærerteam: flere undervisere driver kurset sammen (supabase/oppsett.sql: kurs_team, kurs_legg_til_larer, kurs_fjern_larer).
-  function teamKort(c, f) {
+  // Lærerteam (egen underfane): strukturen (faglærer → hovedhjelpelærere → hjelpelærere) og, for faglærer, å legge til,
+  // endre rolle og fjerne. Har personen ikke konto, blir hen invitert på e-post (supabase/oppsett.sql: kurs_legg_til_larer,
+  // kurs_team, kurs_sett_rolle, kurs_fjern_larer, kurs_fjern_invitasjon; workeren: /kurs/inviter).
+  function teamHtml(c, f) {
     if (f.team === undefined) {
       f.team = null;
-      k.rpc('kurs_team', { k: c.id }).then(sjekk).then(function (l) { f.team = l || []; tegn(); }).catch(function () { f.team = false; tegn(); });
+      k.rpc('kurs_team', { k: c.id }).then(sjekk).then(function (l) { f.team = l || []; tegn(); }).catch(function (e) { f.team = false; f.teamFeil = feilmelding(e); tegn(); });
     }
-    if (f.team === false) return '';
-    var jegEier = c.eier === bruker.id;
-    var o = '<div class="st-kort"><b>👥 Lærerteam</b><p class="st-sm">Alle i teamet kan bygge og drive kurset: moduler, beskjeder, arbeidskrav, oppmøte og oversikt over studentene. ' +
-      (jegEier ? 'Bare du, som opprettet kurset, kan legge til eller fjerne lærere og slette kurset.' : 'Den som opprettet kurset, styrer teamet.') + '</p>';
-    if (!f.team) return o + '<p class="st-sm">Henter …</p></div>';
-    o += '<ul class="st-team">' + f.team.map(function (x) {
-      var kan = jegEier ? !x.eier : x.larer === bruker.id;
-      return '<li>' + esc(studentNavn(x)) + (x.navn ? ' <span class="st-sm">' + esc(x.epost) + '</span>' : '') + (x.eier ? ' <span class="st-sm">(opprettet kurset)</span>' : '') +
-        (kan ? ' <button type="button" class="st-lenke st-sm" data-h="fjernLarer" data-id="' + x.larer + '">' + (f.fjernLarer === x.larer ? 'Bekreft' : (x.larer === bruker.id ? 'Forlat teamet' : 'Fjern')) + '</button>' : '') + '</li>';
-    }).join('') + '</ul>';
-    if (jegEier) o += '<div class="st-rad"><input class="st-felt" type="email" data-nylarer placeholder="E-posten til en annen underviser" value="' + esc(f.nyLarer || '') + '">' +
-      '<button type="button" class="st-btn liten" data-h="leggTilLarer">Legg til</button></div><p class="st-sm">Læreren må ha en konto og være godkjent som underviser.</p>';
-    return o + '</div>';
+    var styr = styrerTeam(c), o = '<h3>Lærerteam</h3>';
+    o += '<p class="st-sm">Du er <b>' + rollenavn(minKursrolle(c)).toLowerCase() + '</b> i kurset. ' +
+      '<b>Faglærer</b>: alt, også å styre teamet (bare den som opprettet kurset, kan slette det). <b>Hovedhjelpelærer</b>: beskjeder og opplegg (moduler, arbeidskrav, materiale), og det samme som hjelpelærer. <b>Hjelpelærer</b>: ser studentene og statistikken, og tar oppmøte. Studentene ser hvem som er i teamet.</p>';
+    if (f.team === false) return o + '<p class="st-feil">Fikk ikke hentet teamet' + (f.teamFeil ? ': ' + esc(f.teamFeil) : '') + '. Er SQL-en for lærerteam kjørt?</p>';
+    if (!f.team) return o + '<p class="st-ind">Henter …</p>';
+    var medlem = function (x) {
+      var kan = x.invitert ? styr : (styr ? !x.eier : x.larer === bruker.id);
+      var id = x.invitert ? 'inv:' + x.epost : x.larer;
+      return '<li><span>' + (x.invitert ? '✉️ ' + esc(x.epost) + ' <span class="st-sm">(invitert, har ikke laget konto ennå)</span>' :
+          esc(studentNavn(x)) + (x.navn ? ' <span class="st-sm">' + esc(x.epost) + '</span>' : '') + (x.eier ? ' <span class="st-sm">(opprettet kurset)</span>' : '') + (x.larer === bruker.id ? ' <span class="st-sm">(deg)</span>' : '')) + '</span>' +
+        (styr && !x.eier && !x.invitert ? ' <select class="st-felt st-team-rolle" data-teamrolle="' + x.larer + '" aria-label="Rolle">' + ROLLER.map(function (y) { return '<option value="' + y[0] + '"' + (y[0] === x.rolle ? ' selected' : '') + '>' + y[1] + '</option>'; }).join('') + '</select>' : '') +
+        (kan ? ' <button type="button" class="st-lenke st-sm" data-h="fjernLarer" data-id="' + esc(id) + '">' + (f.fjernLarer === id ? 'Bekreft' : x.invitert ? 'Trekk tilbake' : (x.larer === bruker.id ? 'Forlat teamet' : 'Fjern')) + '</button>' : '') + '</li>';
+    };
+    o += '<div class="st-team-tre">' + ROLLER.map(function (y, i) {
+      var l = f.team.filter(function (x) { return (x.rolle || 'hjelpelarer') === y[0]; });
+      if (!l.length && i !== 0) return '';
+      return '<div class="st-kort st-team-niva st-team-' + y[0] + '"><b>' + (l.length > 1 ? y[2] : y[1]) + '</b><ul class="st-team">' + l.map(medlem).join('') + '</ul></div>';
+    }).join('<div class="st-pil" aria-hidden="true">↓</div>') + '</div>';
+    if (styr) o += '<div class="st-kort"><b>Legg til i teamet</b><div class="st-rad" style="flex-wrap:wrap"><input class="st-felt" type="email" data-nylarer placeholder="E-postadresse" value="' + esc(f.nyLarer || '') + '">' +
+      '<select class="st-felt" data-nyrolle style="width:auto">' + ROLLER.map(function (y) { return '<option value="' + y[0] + '"' + (y[0] === (f.nyRolle || 'hjelpelarer') ? ' selected' : '') + '>' + y[1] + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="st-btn liten" data-h="leggTilLarer">Legg til</button></div>' +
+      '<p class="st-sm">Har personen ikke konto, får hen en invitasjon på e-post og havner i teamet når kontoen er laget med den e-postadressen.</p>' +
+      (f.invLenke ? '<p class="st-sm">E-posten ble ikke sendt. Send denne lenken selv: <code>' + esc(f.invLenke) + '</code></p>' : '') + '</div>';
+    return o;
+  }
+  // Studentenes visning av lærerteamet i et kurs (supabase/oppsett.sql: kurs_larerteam).
+  function larerteamLinje(kursId) {
+    T.larerteam = T.larerteam || {};
+    if (T.larerteam[kursId] === undefined) {
+      T.larerteam[kursId] = null;
+      k.rpc('kurs_larerteam', { k: kursId }).then(sjekk).then(function (l) { T.larerteam[kursId] = l || []; tegn(); }).catch(function () { T.larerteam[kursId] = []; });
+    }
+    var l = T.larerteam[kursId];
+    if (!l || !l.length) return '';
+    return '<p class="st-sm st-team-student">👥 ' + ROLLER.map(function (y) {
+      var n = l.filter(function (x) { return (x.rolle || 'hjelpelarer') === y[0]; }).map(function (x) { return esc(x.navn); });
+      return n.length ? '<b>' + (n.length > 1 ? y[2] : y[1]) + ':</b> ' + n.join(', ') : '';
+    }).filter(Boolean).join(' · ') + '</p>';
+  }
+  function settTeamRolle(l, rolle) {
+    var f = T.fag;
+    k.rpc('kurs_sett_rolle', { k: f.c.id, l: l, rolle: rolle }).then(sjekk).then(function () { f.team = undefined; varsle('Rollen er endret til ' + rollenavn(rolle).toLowerCase() + '.'); tegn(); })
+      .catch(function (er) { varsle(feilmelding(er), true); f.team = undefined; tegn(); });
   }
   function studentNavn(x) { return (x.navn || '').trim() || x.epost; }
   // Den fiktive klassen (bare admin) er en kopi av kurset som robot-elevene bruker (verktoy/fiktiv_klasse). Den står ikke
@@ -2477,13 +2523,13 @@ function studieStart() {
     },
     kurs: function () {
       var o = '<h2 class="st-h1">Kurs</h2>';
-      if (erUnderviser() && !T.eksempel) {
+      if (erLarer() && !T.eksempel) {
         var synlige = T.mine.filter(function (c) { return !(c.ramme || {}).fiktivFra; });   // fiktive klasser åpnes fra kurset sitt
         o += '<h3>Kursene du underviser</h3>' + (synlige.length ? '<div class="st-tabell-ramme"><table class="st-tabell"><thead><tr><th>Kurs</th><th>Kode</th><th>Studenter</th><th>Temaer</th><th></th></tr></thead><tbody>' +
           synlige.map(function (c) {
-            return '<tr class="st-klikk" data-h="apneKurs" data-id="' + c.id + '" tabindex="0"><td><b>' + esc(c.navn) + '</b>' + (c.status === 'pabegynt' ? ' <span class="st-pabegynt">(påbegynt)</span>' : '') + (c.krev_innsyn ? '' : '<br><span class="st-sm">bare samletall</span>') + '</td><td class="st-kode">' + esc(c.kode) + '</td><td>' + (c.antall == null ? '–' : c.antall) + '</td><td>' + (c.temaer || []).length + '</td><td><a class="st-btn g liten" href="index.html#undervis-' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" data-h="ingen" title="Tidslinjen med plan for dagen og slides for hver samling">🎓 Undervisningsmodus</a> <button type="button" class="st-btn g liten" data-h="qr" data-id="' + c.id + '" title="QR-kode studentene skanner for å bli med i kurset">📱 QR</button></td></tr>';
+            return '<tr class="st-klikk" data-h="apneKurs" data-id="' + c.id + '" tabindex="0"><td><b>' + esc(c.navn) + '</b>' + (c.eier === bruker.id ? '' : ' <span class="st-sm">(' + rollenavn(minKursrolle(c)).toLowerCase() + ')</span>') + (c.status === 'pabegynt' ? ' <span class="st-pabegynt">(påbegynt)</span>' : '') + (c.krev_innsyn ? '' : '<br><span class="st-sm">bare samletall</span>') + '</td><td class="st-kode">' + esc(c.kode) + '</td><td>' + (c.antall == null ? '–' : c.antall) + '</td><td>' + (c.temaer || []).length + '</td><td><a class="st-btn g liten" href="index.html#undervis-' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" data-h="ingen" title="Tidslinjen med plan for dagen og slides for hver samling">🎓 Undervisningsmodus</a> <button type="button" class="st-btn g liten" data-h="qr" data-id="' + c.id + '" title="QR-kode studentene skanner for å bli med i kurset">📱 QR</button></td></tr>';
           }).join('') + '</tbody></table></div>' : '<p class="st-ind">Du har ingen kurs ennå.</p>');
-        o += '<details class="st-kort"' + (T.mine.length ? '' : ' open') + '><summary><b>Lag nytt kurs</b></summary>' +
+        if (erUnderviser()) o += '<details class="st-kort"' + (T.mine.length ? '' : ' open') + '><summary><b>Lag nytt kurs</b></summary>' +
           '<label class="st-sm" for="st-kursnavn">Navn på kurset</label><input id="st-kursnavn" maxlength="120">' +
           '<label class="st-valg"><input type="checkbox" id="st-kurskrev"> Krev innsyn i studentenes kunnskapsprofil (studentene må godta ved påmelding). Kan ikke endres senere.</label>' +
           '<button type="button" class="st-btn" data-h="lagKurs">Lag kurs</button></details>';
@@ -2498,7 +2544,7 @@ function studieStart() {
           (c.beskrivelse ? '<p>' + esc(c.beskrivelse) + '</p>' : '') + '<span class="st-sm">' +
           (d.samtykke_innsyn ? 'Faglærer ser kunnskapsprofilen din. Meld deg av for å trekke samtykket.' : 'Faglærer ser bare samletall for kurset.') + '</span>' +
           (tm.length && !folger ? '<p><button type="button" class="st-btn liten" data-h="brukLoype" data-id="' + d.kurs + '">Bruk kursets løype (' + tm.length + ' temaer)</button></p>' : '') +
-          oppmoteMittHtml(d.kurs) + ovelseListe(d.kurs) + studentFagTillegg(d) + '</div>';
+          larerteamLinje(d.kurs) + oppmoteMittHtml(d.kurs) + ovelseListe(d.kurs) + studentFagTillegg(d) + '</div>';
       }).join('') : '<p class="st-ind">Du er ikke med i noe kurs.</p>';
       // Åpne kurs og ferdige løyper vises ikke lenger (Bens beslutning 18. nov. 2026): man melder seg på med koden fra faglæreren.
       o += '<h3 id="st-apne-kurs">Meld deg på et kurs</h3>';
@@ -2538,9 +2584,12 @@ function studieStart() {
         '<div class="st-rad" style="flex-wrap:wrap"><p class="st-sm" style="margin:0">Kode til studentene: <b class="st-kode">' + esc(c.kode) + '</b> · ' + (c.krev_innsyn ? 'innsyn i studentenes profil' : 'bare samletall') + '</p>' +
         '<span><button type="button" class="st-btn liten" data-h="qr" data-id="' + c.id + '">📱 QR-kode</button> <a class="st-btn liten" href="index.html#undervis-' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" data-h="ingen">🎓 Undervisningsmodus</a> <button type="button" class="st-btn g liten" data-h="studentvisning" data-id="' + c.id + '">Se kurset som student</button>' +
           (T.rolle === 'admin' && !fra ? ' <button type="button" class="st-btn g liten" data-h="' + (kopi ? 'apneKurs' : 'fiktivKlasse') + '" data-id="' + (kopi ? kopi.id : c.id) + '" title="Ti robot-elever som tester kurset og appen">🤖 Fiktiv klasse</button>' : '') + '</span></div>' +
-        '<nav class="st-underfaner">' + [['design', 'Utforming'], ['ovinger', 'Arbeidskrav'], ['oppmote', 'Oppmøte'], ['studenter', 'Studenter'], ['statistikk', 'Statistikk']].filter(function (x) { return x[0] !== 'ovinger' || f.u.elementer.arbeidskrav; }).map(function (x) {
+        '<nav class="st-underfaner">' + [['design', 'Utforming'], ['ovinger', 'Arbeidskrav'], ['oppmote', 'Oppmøte'], ['studenter', 'Studenter'], ['statistikk', 'Statistikk'], ['team', 'Lærerteam']].filter(function (x) {
+          if (!kanRedigereKurs(c) && (x[0] === 'design' || x[0] === 'ovinger')) return false;   // hjelpelærer: ikke opplegget
+          return x[0] !== 'ovinger' || f.u.elementer.arbeidskrav; }).map(function (x) {
           return '<button type="button" aria-selected="' + (f.fane === x[0]) + '" data-h="fagFane" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</nav>';
-      if (f.fane === 'design') return o + byggerHtml();
+      if (f.fane === 'team') return o + teamHtml(c, f);
+      if (f.fane === 'design' && kanRedigereKurs(c)) return o + byggerHtml();
       if (f.laster) return o + '<p class="st-ind">Laster …</p>';
       if (f.feil) return o + '<p class="st-feil">' + esc(f.feil) + '</p>';
       if (f.fane === 'oppmote') return o + oppmoteHtml();
@@ -2896,7 +2945,7 @@ function studieStart() {
       tegnKravStolper();
       return;
     }
-    var faner = erUnderviser() && !T.eksempel ? [['kurs', 'Kursene mine'], ['hjem', 'Løype'], ['profil', 'Profil']] : [['hjem', 'Løype'], ['profil', 'Profil'], ['kurs', 'Kurs']];
+    var faner = erLarer() && !T.eksempel ? [['kurs', 'Kursene mine'], ['hjem', 'Løype'], ['profil', 'Profil']] : [['hjem', 'Løype'], ['profil', 'Profil'], ['kurs', 'Kurs']];
     var aktiv = { uke: 'hjem', quiz: 'hjem', resultat: 'hjem', ferdigIdag: 'hjem', pamelding: 'kurs', fag: 'kurs', delta: 'kurs' }[T.vis] || T.vis;
     rot.innerHTML = (T.eksempel ? '<div class="st-eksempel"><b>Studentvisning.</b> Du ser ' + (T.eksempelFag ? '«' + esc(T.eksempelFag.navn) + '»' : 'appen') + ' som en fiktiv student. Ingenting lagres. <a href="#" data-h="avsluttEksempel">Tilbake til undervisning</a></div>' : '') + '<nav class="st-faner" role="tablist">' + faner.map(function (f) { return '<button type="button" role="tab" aria-selected="' + (aktiv === f[0]) + '" data-h="ga" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</nav>' +
       '<div class="st-innhold">' + (T.vis === 'delta' ? '' : deltaBanner()) + SKJ[T.vis]() + '</div><p id="st-varsel" class="st-varsel" role="status" hidden></p>';
@@ -3203,24 +3252,33 @@ function studieStart() {
       apneKurs: function () { apneKurs(d.id); },
       slettKurs: function () { slettKurs(d.id); },
       leggTilLarer: function () {
-        var f = T.fag, felt = document.querySelector('[data-nylarer]'), e = felt ? felt.value.trim() : '';
+        var f = T.fag, felt = document.querySelector('[data-nylarer]'), e = felt ? felt.value.trim() : '', rs = document.querySelector('[data-nyrolle]'), rolle = rs ? rs.value : 'hjelpelarer';
         if (!e) return;
-        k.rpc('kurs_legg_til_larer', { k: f.c.id, epost: e }).then(sjekk).then(function (r) {
-          f.nyLarer = ''; f.team = undefined; varsle(r === 'ok' ? 'Læreren er lagt til i teamet.' : String(r)); tegn();
-        }).catch(function (er) { f.nyLarer = e; varsle(feilmelding(er), true); });
+        f.nyRolle = rolle; f.invLenke = null;
+        k.rpc('kurs_legg_til_larer', { k: f.c.id, epost: e, rolle: rolle }).then(sjekk).then(function (r) {
+          f.nyLarer = ''; f.team = undefined;
+          if (r === 'deg_selv') { varsle('Det er deg selv: du opprettet kurset og er faglærer.'); tegn(); return; }
+          if (r !== 'invitert') { varsle(rollenavn(rolle) + ' er lagt til i teamet.'); tegn(); return; }
+          tegn();
+          return ki('/kurs/inviter', { kurs: f.c.id, epost: e }, 20).then(function (x) {
+            if (x && x.sendt) varsle(e + ' har ikke konto ennå. Vi har sendt en invitasjon på e-post.');
+            else { f.invLenke = x && x.lenke; varsle(e + ' har ikke konto ennå. Invitasjonen er lagret, men e-posten kunne ikke sendes. Send lenken under selv.', true); tegn(); }
+          }).catch(function () { varsle('Invitasjonen er lagret, men e-posten kunne ikke sendes. Be personen lage en konto med ' + e + '.', true); });
+        }).catch(function (er) { f.nyLarer = e; varsle(feilmelding(er), true); tegn(); });
       },
       fjernLarer: function () {
         var f = T.fag;
         if (f.fjernLarer !== d.id) { f.fjernLarer = d.id; tegn(); return; }
-        k.rpc('kurs_fjern_larer', { k: f.c.id, l: d.id }).then(sjekk).then(function () {
+        var inv = d.id.indexOf('inv:') === 0;
+        (inv ? k.rpc('kurs_fjern_invitasjon', { k: f.c.id, epost: d.id.slice(4) }) : k.rpc('kurs_fjern_larer', { k: f.c.id, l: d.id })).then(sjekk).then(function () {
           f.fjernLarer = null;
           if (d.id === bruker.id) { T.mine = T.mine.filter(function (x) { return x.id !== f.c.id; }); varsle('Du har forlatt lærerteamet.'); ga('kurs'); return; }
-          f.team = undefined; varsle('Læreren er fjernet fra teamet.'); tegn();
+          f.team = undefined; varsle(inv ? 'Invitasjonen er trukket tilbake.' : 'Læreren er fjernet fra teamet.'); tegn();
         }).catch(function (er) { varsle(feilmelding(er), true); });
       },
       visStudent: function () { visStudent(d.id, d.epost); },
       lukkStudent: function () { T.fag.student = null; tegn(); },
-      fagFane: function () { T.fag.fane = d.v; T.fag.student = null; if (d.v === 'oppmote') T.fag.opm = null; tegn(); },
+      fagFane: function () { if (d.v === 'team') T.fag.team = undefined; T.fag.fane = d.v; T.fag.student = null; if (d.v === 'oppmote') T.fag.opm = null; tegn(); },
       sorter: function () { T.fag.sorter = d.v; tegn(); },
       brukLoype: function () { var x = T.deltar.find(function (y) { return y.kurs === d.id; }); brukFagetsLoype(x.kursinfo.temaer).then(function () { varsle('Løypa di følger nå kurset.'); ga('hjem'); }); },
       ovelse: function () { startOvelse(d.id); },
@@ -3305,6 +3363,7 @@ function studieStart() {
   });
   rot.addEventListener('change', function (ev) {
     var el = ev.target;
+    if (el.dataset.teamrolle) { settTeamRolle(el.dataset.teamrolle, el.value); return; }
     if (el.dataset.tema) {
       var id = el.dataset.tema, v = valgt(), ny = el.checked ? Object.keys(S).filter(function (t) { return v.indexOf(t) >= 0 || t === id; }) : v.filter(function (t) { return t !== id; });
       var andre = (T.inn.valgt || []).filter(function (x) { return x.indexOf(NETTSTED + '/') !== 0; });
@@ -3487,11 +3546,11 @@ function studieStart() {
       var ov = /^#ovelse-(.+)$/.exec(location.hash);
       if (ov && (T.ovelser || []).some(function (x) { return x.id === decodeURIComponent(ov[1]); })) return startOvelse(decodeURIComponent(ov[1]));
       var uv = /^#undervis-([^@]+)(?:@(.+))?$/.exec(location.hash);
-      if (uv && erUnderviser() && !T.eksempel && apneUndervis(decodeURIComponent(uv[1]), uv[2] ? decodeURIComponent(uv[2]) : '')) return;
+      if (uv && erLarer() && !T.eksempel && apneUndervis(decodeURIComponent(uv[1]), uv[2] ? decodeURIComponent(uv[2]) : '')) return;
       var m = /^#fag-([^@]+)(?:@(.+))?$/.exec(location.hash);
       if (m && !T.eksempel && T.mine.some(function (c) { return c.id === m[1]; })) { T.vis = 'kurs'; apneKurs(m[1]); if (m[2]) T.fag.apneMat = decodeURIComponent(m[2]); }
       else if (location.hash === '#kurs' || location.hash === '#apne-kurs') { T.vis = 'kurs'; tegn(); setTimeout(function () { var h = document.getElementById('st-apne-kurs'); if (h) h.scrollIntoView({ block: 'start' }); }, 50); }
-      else if (location.hash === '#fag' || (erUnderviser() && !T.eksempel && !location.hash)) { T.vis = 'kurs'; tegn(); }
+      else if (location.hash === '#fag' || (erLarer() && !T.eksempel && !location.hash)) { T.vis = 'kurs'; tegn(); }
       else if (/^#skann=/.test(location.hash)) { T.vis = 'skann'; T.skann = { velg: decodeURIComponent(location.hash.slice(7)) }; history.replaceState(null, '', location.pathname); tegn(); }
       else if (/^#(hjem|skann|profil|innstillinger)$/.test(location.hash)) { T.vis = location.hash.slice(1); tegn(); }
       else if (location.hash === '#dashman') { tegn(); setTimeout(function () { apneDashman(); }, 400); }

@@ -637,6 +637,7 @@ export default {
       if (sti.endsWith("/fiktiv/start")) return await fiktivStart(request, env, b, h);
       if (sti.endsWith("/losning")) return await losningForLaerer(request, env, b, h);
       if (sti.endsWith("/gjennomsyn")) return await gjennomsynVarsel(request, env, b, h);
+      if (sti.endsWith("/kurs/inviter")) return await kursInviter(request, env, b, h);
       if (sti.endsWith("/push-test")) return await pushTest(request, env, b, h);
       if (sti.endsWith("/rediger/tilgang")) return json({ ok: !!(await redaktor(request, env)) }, 200, h);
       if (sti.endsWith("/rediger/hent")) return await redigerHent(request, env, b, h);
@@ -792,6 +793,40 @@ async function gjennomsynVarsel(request, env, b, h) {
     })
   });
   return json({ sendt: r.ok }, 200, h);
+}
+
+// ---------------------------------------------------------------- invitasjon til et lærerteam
+// Studieappen kaller denne når en faglærer har lagt til noen uten konto (supabase/oppsett.sql: kurs_legg_til_larer gir
+// 'invitert'). kurs_invitasjon_info sjekker med lærerens egen innlogging at hen er faglærer og at invitasjonen finnes.
+// E-posten sendes med Resend (RESEND_API_KEY). Mangler den, svarer vi sendt:false, og appen viser lenken læreren kan sende selv.
+const ROLLENAVN = { faglarer: "faglærer", hovedhjelpelarer: "hovedhjelpelærer", hjelpelarer: "hjelpelærer" };
+async function kursInviter(request, env, b, h) {
+  const bruker = await innloggetBruker(request, env);
+  if (!bruker) return json({ feil: "Du må være logget inn." }, 401, h);
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const epost = kort(String((b && b.epost) || "").trim().toLowerCase(), 200), kurs = String((b && b.kurs) || "");
+  if (!/^[0-9a-f-]{36}$/.test(kurs) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(epost)) return json({ feil: "Ugyldig forespørsel." }, 400, h);
+  const info = ((await supabaseRpc(env, token, "kurs_invitasjon_info", { k: kurs, epost }).catch(() => [])) || [])[0];
+  if (!info) return json({ feil: "Fant ingen invitasjon du kan sende." }, 403, h);
+  const nettsted = NETTSTEDNAVN(request);
+  const lenke = `https://${nettsted}/konto/?neste=studie&epost=${encodeURIComponent(epost)}`;
+  if (!env.RESEND_API_KEY) return json({ sendt: false, lenke }, 200, h);
+  if (!(await innenforGrense(env, `inviter:${bruker.id}:${new Date().toISOString().slice(0, 10)}`, 30, 90000))) return json({ sendt: false, lenke }, 200, h);
+  const rolle = ROLLENAVN[info.rolle] || "lærer";
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.RESEND_API_KEY}` },
+    body: JSON.stringify({
+      from: env.VARSEL_FRA || `${nettsted} <varsel@${nettsted}>`,
+      to: [epost],
+      reply_to: info.fra_epost || undefined,
+      subject: `Invitasjon: ${rolle} i ${kort(info.kursnavn, 80)} på ${nettsted}`,
+      text: `Hei!\n\n${info.fra} har lagt deg til som ${rolle} i kurset «${info.kursnavn}» på ${nettsted}.\n\n` +
+        `Lag en gratis konto med denne e-postadressen (${epost}), så havner du i lærerteamet når du logger inn:\n${lenke}\n\n` +
+        `Har du spørsmål, kan du svare på denne e-posten.\n`,
+    }),
+  }).catch(() => null);
+  return json({ sendt: !!(r && r.ok), lenke }, 200, h);
 }
 
 // ---------------------------------------------------------------- Dashman
