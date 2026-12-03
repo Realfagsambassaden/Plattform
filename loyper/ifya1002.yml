@@ -1,8 +1,8 @@
 # Løype: IFYA1002 Fysikk (NTNU Ålesund), vår 2027. Plukker ut sidene emnet trenger fra læreboka Ingeniørfysikk
 # (kilde: utvalg, se verktoy/tema.py). Temasidene er generelle (AGENTS.md §3). Alt om emnet hører hjemme her.
 # Framdrift (forslag 3. des. 2026, bygd på Bens plan): uke 2–3 intro og kinematikk med rotasjon, 4–5 dynamikk fra
-# bevegelsesmengde til Newtons lover, 6 bevaringslover, 7 rotasjonsdynamikk og rulling, 8 energi med rotasjon og
-# oppsummering, 9–16 elmag (påske uke 12), 17 repetisjon. Følger læreboka etter omleggingen av rotasjonen.
+# bevegelsesmengde til Newtons lover, 6 rotasjonsdynamikk og rulling, 7–8 bevaringslover (bevegelsesmengde, energi,
+# støt, energi med rotasjon) og oppsummering, 9–16 elmag (påske uke 12), 17 repetisjon. Følger læreboka etter omleggingen av rotasjonen.
 # Bygd fra den felles pensumlista på Canvas («Felles IFYX1002 Pensumliste (mekanikk + elmag)», lest 3. des. 2026),
 # og Bens plan: undervisning hver onsdag, uke 2–8 mekanikk, så elmag, påske i uke 12, 14 undervisningsuker
 # og en repetisjonsuke til slutt. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
@@ -53,25 +53,25 @@ kapitler:
   - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
-- tittel: 'Bevaringslover: bevegelsesmengde, arbeid og energi, støt'
+- tittel: 'Rotasjonsdynamikk og rulling'
   uke: 6
-  tekst: 'Ikke pensum: støt i flere dimensjoner, konservative krefter, potensialdiagrammer, energikilder.'
+  tekst: 'Ikke pensum: kryssprodukter i rotasjon, statisk likevekt, dreieimpuls og spinn.'
+  sider:
+  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/01-kraftmoment-og-treghetsmoment.qmd
+  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/02-rulling.qmd
+- tittel: 'Bevaringslover: bevegelsesmengde, arbeid og energi'
+  uke: 7
+  tekst: 'Ikke pensum: konservative krefter, potensialdiagrammer, energikilder.'
   sider:
   - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
-  - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
-- tittel: 'Rotasjonsdynamikk og rulling'
-  uke: 7
-  tekst: 'Ikke pensum: kryssprodukter i rotasjon, statisk likevekt, dreieimpuls og spinn.'
-  sider:
-  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/01-kraftmoment-og-treghetsmoment.qmd
-  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/02-rulling.qmd
-- tittel: 'Energibevaring med rotasjon og rulling, og oppsummering av mekanikken'
+- tittel: 'Bevaringslover: støt, energi med rotasjon og rulling'
   uke: 8
-  tekst: 'Oppsummering av mekanikken. Forslag: midtveisprøve.'
+  tekst: 'Ikke pensum: støt i flere dimensjoner. Oppsummering av mekanikken.'
   sider:
+  - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/04-rotasjonsenergi.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/05-energibevaring-med-rulling.qmd
 - tittel: Elektrisk ladning og felt
