@@ -13,6 +13,10 @@ routes = [{ pattern = "hint.fysikkhjelp.no", custom_domain = true }]
 [vars]
 SUPABASE_URL = "https://fwyoldmtjnfxtkdwldzx.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_mapCEnSSxrSSwTbBKao6hw_qMOClLSS"
+# Avsender for e-post (invitasjoner til lærerteam, varsel om bilder til gjennomsyn). Sendes med Resend; hemmeligheten
+# RESEND_API_KEY er lagt inn på workeren i Cloudflare (Settings → Variables and secrets) og overlever publisering.
+# Variabler må stå her: det som bare er lagt inn i Cloudflare, forsvinner ved neste publisering.
+VARSEL_FRA = "fysikkhjelp.no <varsel@fysikkhjelp.no>"
 
 # Valgfritt: begrens antall forespørsler per bruker. Lag et KV-navnerom i Cloudflare (Storage & databases → KV),
 # og lim inn id-en under (fjern #-tegnene).
