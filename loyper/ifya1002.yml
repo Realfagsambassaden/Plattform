@@ -1,8 +1,10 @@
 # Løype: IFYA1002 Fysikk (NTNU Ålesund), vår 2027. Plukker ut sidene emnet trenger fra læreboka Ingeniørfysikk
 # (kilde: utvalg, se verktoy/tema.py). Temasidene er generelle (AGENTS.md §3). Alt om emnet hører hjemme her.
+# Framdrift etter Bens plan 3. des. 2026: uke 2–3 intro og kinematikk, 4–5 dynamikk (fra bevegelsesmengde til Newtons
+# lover), 6 bevaringslover, 7 rotasjon og rulling, 8 energibevaring med rulling, deretter elmag.
 # Bygd fra den felles pensumlista på Canvas («Felles IFYX1002 Pensumliste (mekanikk + elmag)», lest 3. des. 2026),
 # og Bens plan: undervisning hver onsdag, uke 2–8 mekanikk, så elmag, påske i uke 12, 14 undervisningsuker
-# og en repetisjonsuke til slutt. Bevegelsesmengden kommer først i dynamikken (uke 4), som i TRES-fysikken. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
+# og en repetisjonsuke til slutt. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
 # én modul per kapittel her, og «tekst» blir notatet til uka (maks ca. 200 tegn).
 # Sider der pensumlista sier «ikke pensum» for hele innholdet, er tatt ut: massesenter, statisk likevekt, dreieimpuls,
 # dielektrikum, Gauss' lov og induktans (de tre siste er ikke med i kapitlene på lista).
@@ -20,55 +22,48 @@ tekst: |
 
   Eksamen er skriftlig og digital (4 timer). Ingen trykte eller håndskrevne hjelpemidler, bare en enkel kalkulator.
 kapitler:
-- tittel: 'Enheter, måling og vektorer'
-  uke: 2
-  tekst: 'Til orientering: dimensjonsanalyse. Ikke pensum: overslag og Fermi-beregninger.'
+- tittel: 'Introduksjon og kinematikk'
+  uke: 2–3
+  tekst: 'Orientering: dimensjonsanalyse. Ikke pensum: overslag og Fermi-beregninger, relativ bevegelse.'
   sider:
   - ingeniorfysikk/kapitler/01-introduksjon/01-hva-er-fysikk.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/02-enheter.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/03-signifikante-sifre.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/04-vektorer.qmd
-- tittel: 'Bevegelse i én, to og tre dimensjoner'
-  uke: 3
-  tekst: 'Ikke pensum: relativ bevegelse.'
-  sider:
   - ingeniorfysikk/kapitler/02-kinematikk/01-posisjon-fart-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
-- tittel: Bevegelsesmengde, kraft og Newtons lover
-  uke: 4
+- tittel: 'Dynamikk: fra bevegelsesmengde til Newtons lover'
+  uke: 4–5
+  tekst: 'Ikke pensum: friksjon på atomnivå og akselererte referansesystemer.'
   sider:
   - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/01-newtons-lover.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
-- tittel: Anvendelser av Newtons lover og bevaring av bevegelsesmengde
-  uke: 5
-  tekst: 'Ikke pensum: friksjon på atomnivå, akselererte referansesystemer, støt og eksplosjoner i flere dimensjoner.'
-  sider:
   - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
+  - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
-- tittel: Arbeid og energi
+- tittel: 'Bevaringslover: bevegelsesmengde, støt, arbeid og energi'
   uke: 6
-  tekst: 'Ikke pensum: konservative og ikke-konservative krefter, potensialdiagrammer og energikilder.'
+  tekst: 'Ikke pensum: støt i flere dimensjoner, konservative krefter, potensialdiagrammer, energikilder.'
   sider:
+  - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
-- tittel: Støt
-  uke: 7
-  tekst: 'Ikke pensum: støt i flere dimensjoner, massesenter og rakettframdrift.'
-  sider:
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
 - tittel: Rotasjon og rulling
-  uke: 8
+  uke: 7
   tekst: 'Ikke pensum: kryssprodukter i rotasjon, dreieimpuls og gyroskop.'
   sider:
   - ingeniorfysikk/kapitler/06-rotasjon/01-rotasjonskinematikk.qmd
   - ingeniorfysikk/kapitler/06-rotasjon/02-treghetsmoment.qmd
   - ingeniorfysikk/kapitler/06-rotasjon/03-kraftmoment-og-rulling.qmd
+- tittel: 'Bevaringslover: energibevaring med rulling'
+  uke: 8
+  sider:
+  - ingeniorfysikk/kapitler/06-rotasjon/03b-energibevaring-med-rulling.qmd
 - tittel: Elektrisk ladning og felt
   uke: 9
   tekst: 'Ikke pensum: elektriske dipoler.'
