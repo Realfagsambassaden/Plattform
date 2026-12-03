@@ -1,6 +1,6 @@
 # Løype: IFYA1002 Fysikk (NTNU Ålesund), vår 2027. Plukker ut sidene emnet trenger fra læreboka Ingeniørfysikk
 # (kilde: utvalg, se verktoy/tema.py). Temasidene er generelle (AGENTS.md §3). Alt om emnet hører hjemme her.
-# Framdrift (forslag 3. des. 2026, bygd på Bens plan): uke 2–3 intro og kinematikk med rotasjon, 4–5 dynamikk fra
+# Framdrift (forslag 3. des. 2026, bygd på Bens plan): uke 2 intro, rettlinjet bevegelse og bevegelse i planet, 3 sirkelbevegelse og rotasjon, 4–5 dynamikk fra
 # bevegelsesmengde til Newtons lover, 6 rotasjonsdynamikk og rulling, 7–8 bevaringslover (bevegelsesmengde, energi,
 # støt, energi med rotasjon) og oppsummering, 9–16 elmag (påske uke 12), 17 repetisjon. Følger læreboka etter omleggingen av rotasjonen.
 # Bygd fra den felles pensumlista på Canvas («Felles IFYX1002 Pensumliste (mekanikk + elmag)», lest 3. des. 2026),
@@ -23,9 +23,9 @@ tekst: |
 
   Eksamen er skriftlig og digital (4 timer). Ingen trykte eller håndskrevne hjelpemidler, bare en enkel kalkulator.
 kapitler:
-- tittel: 'Introduksjon og rettlinjet bevegelse'
+- tittel: 'Introduksjon, rettlinjet bevegelse og bevegelse i planet'
   uke: 2
-  tekst: 'Orientering: dimensjonsanalyse. Ikke pensum: overslag og Fermi-beregninger.'
+  tekst: 'Orientering: dimensjonsanalyse. Ikke pensum: overslag og Fermi-beregninger, relativ bevegelse.'
   sider:
   - ingeniorfysikk/kapitler/01-introduksjon/01-hva-er-fysikk.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/02-enheter.qmd
@@ -33,11 +33,10 @@ kapitler:
   - ingeniorfysikk/kapitler/01-introduksjon/04-vektorer.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/01-posisjon-fart-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
-- tittel: 'Bevegelse i planet, sirkelbevegelse og rotasjon'
-  uke: 3
-  tekst: 'Ikke pensum: relativ bevegelse.'
-  sider:
   - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
+- tittel: 'Sirkelbevegelse og rotasjon'
+  uke: 3
+  sider:
   - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/05-rotasjonskinematikk.qmd
 - tittel: 'Fra bevegelsesmengde til Newtons lover'
