@@ -16,6 +16,7 @@ institusjon: NTNU Ålesund
 emnekode: IFYA1002
 niva: ingenior
 kilde: utvalg
+skjult: true   # Bens beslutning 3. des. 2026: bare for studenter med kode/QR til kurset, ingen offentlig side
 beskrivelse: Mekanikk, elektrisitet og magnetisme for ingeniørstudenter.
 tekst: |
   Emnet har to deler: **grunnleggende mekanikk** (uke 2–8, felles med IFYA1000) og **elektrisitet og magnetisme** (uke 9–16). Uke 17 er repetisjon.

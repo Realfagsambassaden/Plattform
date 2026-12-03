@@ -172,8 +172,13 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
             return l
         uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut, **({'tekst': k['tekst'].strip()} if k.get('tekst') else {}),
                          **({'okter': [{'tittel': o.get('tittel', ''), 'undertemaer': ut_av(o.get('sider') or []), 'arbeidskrav': krav_av(o.get('arbeidskrav') or [])} for o in okter]} if okter else {})})
-    (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
-    loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse')},
+    # Skjulte løyper (skjult: true) er kursmaler for en underviser: ingen offentlig side, ikke i lister eller navigasjon.
+    # Studentene ser planen bare i kurset de er meldt på (med kode eller QR). Kursbyggeren får dem i loyper.json → kursmaler.
+    if L.get('skjult'):
+        (P / 'loyper' / f'{L["id"]}.qmd').unlink(missing_ok=True)
+    else:
+        (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
+    loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse', 'skjult')},
                    'oversikt': f'loyper/{L["id"]}.qmd', 'sider': rekke, 'struktur': [{'tittel': None, 'kapitler': kaps}], 'niva': L.get('niva'), 'uker': uker_kap})
 
 def html(q): return '/' + q.replace('.qmd', '.html')
@@ -220,6 +225,9 @@ for o in omrader:
     q.append('  </ul>\n</div>')
 q += ['</div>', '```', '']
 (UT / 'index.qmd').write_text('\n'.join(q), encoding='utf-8')
+
+kursmaler = [L for L in loyper if L.get('skjult')]
+loyper = [L for L in loyper if not L.get('skjult')]
 
 def i_loyper(sti):
     ut = []
@@ -368,6 +376,7 @@ sok.sort(key=lambda x: x['t'].lower())
                 **{k: L[k] for k in ('beskrivelse', 'institusjon', 'emnekode', 'niva') if L.get(k)},
                 'sider': [{'url': html(s['qmd']), 'tittel': s['tittel'], **({'ut': side_ut[s['qmd']]} if side_ut.get(s['qmd']) else {})} for s in L['sider']],
                 **({'uker': L['uker']} if L.get('uker') else {})} for L in loyper],
+    'kursmaler': [{'id': L['id'], 'tittel': L['tittel'], 'uker': L['uker']} for L in kursmaler if L.get('uker')],
     'sider': side_info}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 # ---- sidemeny (én, etter temaer) og toppmeny
