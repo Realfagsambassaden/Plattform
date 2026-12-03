@@ -69,6 +69,8 @@
       '<p class="dm-info">Dashman er en KI-veileder. Han gir hint, ikke fasit. Samtalen lagres ikke. Sjekk viktige ting med faglæreren din.</p>' +
     '</div>';
   document.body.appendChild(knapp); document.body.appendChild(panel);
+  // Når samtalen er åpen: dempet bakgrunn på mobil og ingen Dashman-snarvei på siden bak (ellers to Dashman oppå hverandre).
+  new MutationObserver(function () { document.documentElement.classList.toggle('dm-apen', !panel.hidden); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   // Knappen vises bare for innloggede. Sjekkes på nytt når siden vises igjen (tilbake-knappen, appen hentes fram)
   // og når innloggingen endres i en annen fane, så Dashman dukker opp straks studenten har logget inn.
   function synlig() {
