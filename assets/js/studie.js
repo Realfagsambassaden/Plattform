@@ -2541,11 +2541,14 @@ function studieStart() {
         var igjen = a.type !== 'riktig' && !x.rep && !(q.ovelse && q.ovelse.ettForsok);
         fb += '<p class="st-videre">' + '<button type="button" class="st-btn" data-h="videre"' + (mangler ? ' disabled title="Forklar svaret først"' : '') + '>' + (q.omvei ? 'Tilbake til spørsmålet du var på' : q.nr + 1 >= q.antall ? 'Se resultat' : 'Neste') + '</button>' + (uGodkj && !mangler ? ' <span class="st-sm">' + (sfk === 'bilde' ? 'Ikke godkjent før utregningen er lastet opp. Du kan gå videre og ta spørsmålet igjen senere.' : 'Ikke godkjent før du har forklart svaret. Du kan gå videre og ta spørsmålet igjen senere.') + '</span>' : '') + '</p>';
       }
+      var bareBilde = !!(x.tall && q.ovelse && q.ovelse.svarform === 'bilde');
       return '<div class="st-rad st-sm"><span>' + esc(tittel(x.tema)) + (function (n) { return n ? ' · ' + esc(n) : ''; })(((S[x.tema] || K[x.tema] || {}).undertemaer || {})[x.undertema]) + (x.rep ? ' · repetisjon' : '') + '</span><span>' + (q.nr + 1) + ' av ' + q.antall + '</span></div>' +
         '<div class="st-fram"><i style="width:' + (q.nr / q.antall * 100) + '%"></i></div>' + (q.ovelse ? ovOversiktHtml(q.ovelse, x.id) : '') +
         (q.ovelse && q.nr === 0 && q.ovelse.beskrivelse && sv == null ? '<div class="st-fb"><b>' + esc(q.ovelse.tittel) + '</b><p>' + esc(q.ovelse.beskrivelse) + '</p></div>' : '') +
         '<span class="st-mrk ' + x.vanskelighet + '">' + x.vanskelighet + '</span><p class="st-sporsmal">' + tx(x.tekst) + '</p>' +
-        (x.tall ? (a && apen ? '<div class="st-tallsvar"><input id="st-tallsvar" class="st-felt" inputmode="text" autocomplete="off" placeholder="Rett svaret, f.eks. 4.5 mC" value="' + esc(x.tallInn && x.tallInn !== '(se bildet)' ? x.tallInn : '') + '"><button type="button" class="st-btn" data-h="oppdaterTall">Oppdater</button></div>' +
+        // Arbeidskrav med svarform «bilde»: ikke noe felt for tallsvar, bare bilde av utregningen (Bens beslutning 3. des. 2026).
+        (bareBilde ? (a ? '<div class="st-alt ' + (q.kiGodkjent ? 'ok' : '') + '">Levert som bilde</div>' : '')
+          : x.tall ? (a && apen ? '<div class="st-tallsvar"><input id="st-tallsvar" class="st-felt" inputmode="text" autocomplete="off" placeholder="Rett svaret, f.eks. 4.5 mC" value="' + esc(x.tallInn && x.tallInn !== '(se bildet)' ? x.tallInn : '') + '"><button type="button" class="st-btn" data-h="oppdaterTall">Oppdater</button></div>' +
               (x.tallMelding ? '<div class="st-fb st-tallmelding"><b>Sjekk svaret</b><p>' + esc(x.tallMelding) + '</p></div>' : '')
           : a ? '<div class="st-alt ' + (x.alt[sv].type === 'riktig' || q.kiGodkjent ? 'ok' : x.alt[sv].bilde ? '' : 'nei') + '">Ditt svar: ' + esc(x.tallInn || '') + '</div>' + (x.alt[sv].type === 'riktig' || skjul ? '' : '<div class="st-alt ok">Riktig svar: ' + tx(x.riktig) + '</div>') + (x.tallMelding ? '<p class="st-sm">' + esc(x.tallMelding) + '</p>' : '')
             : '<div class="st-tallsvar"><input id="st-tallsvar" class="st-felt" inputmode="text" autocomplete="off" placeholder="Svaret ditt med enhet, f.eks. 4.5 mC" value="' + esc(x.tallInn || '') + '"><button type="button" class="st-btn" data-h="tallSvar">Svar</button></div>' +
@@ -2554,7 +2557,7 @@ function studieStart() {
           : x.alt.map(function (o, i) { var c = ''; if (a) { if (o.type === 'riktig' && !skjul) c = 'ok'; else if (i === sv) c = 'nei'; } return '<button type="button" class="st-alt ' + c + '"' + (a && !apen ? ' disabled' : '') + ' data-h="' + (a ? 'oppdaterValg' : 'svar') + '" data-i="' + i + '">' + tx(o.svar) + '</button>'; }).join('')) +
         // Levere utregningen er likestilt med å skrive inn svaret: ett trykk, og bildet vurderes med en gang.
         (!a ? '<p class="st-lever"><label class="st-btn">' + ikon('kamera', 18) + ' Lever utregningen (bilde)<input type="file" accept="image/*" capture="environment" id="st-lever" hidden></label>' +
-          '<span class="st-sm"> Svaret med to streker under. Du trenger ikke skrive det inn.</span></p>' : '') +
+          '<span class="st-sm"> ' + (bareBilde ? 'Løs oppgaven på papir, sett to streker under svaret, og ta bilde.' : 'Svaret med to streker under. Du trenger ikke skrive det inn.') + '</span></p>' : '') +
         // Bilde til Dashman tas inne i Dashman-samtalen (kameraknappen der), ikke med egen knapp her.
         '<p class="st-dmhjelp">' +
         (!a && !x.rep ? '<button type="button" class="st-btn g liten" data-h="hoppOver" title="Gå videre uten å svare. Spørsmålet kommer igjen til slutt.">Hopp over →</button> ' : '') +
