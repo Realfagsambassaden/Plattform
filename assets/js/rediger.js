@@ -73,6 +73,7 @@
       if (ut && ut.sendt) t = 'Forslaget ditt er sendt (<a href="' + esc(ut.url) + '" target="_blank" rel="noopener">#' + ut.nr + '</a>). Det du lagrer nå, legges til i det samme forslaget til det er merget.';
       else if (ut) t = 'Du har et utkast med ' + ut.lagringer + ' lagring' + (ut.lagringer === 1 ? '' : 'er') + ' som ikke er sendt ennå. Lagre så mye du vil (også på andre sider), og trykk «Send forslag» når du er ferdig.';
       else t = 'Lagre underveis med «Lagre utkast» (Ctrl/⌘+S). Når du er ferdig, blir alt du har lagret ett forslag med «Send forslag».';
+      if (ut && ut.konflikt) t = '⚠️ Noen har endret de samme linjene i læreboka som du har endret i utkastet ditt. Endringene dine er trygge, men konflikten må løses før forslaget kan merges (be Claude om hjelp). ' + t;
       status.innerHTML = (ekstra ? ekstra + ' ' : '') + t;
     }
     function oppdater() {
