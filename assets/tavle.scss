@@ -900,8 +900,8 @@ img.kompendium-bilde.foto, img.kompendium-bilde.farge { filter: none; }
 .niva-forkl { color: $dust; font-size: .92rem; margin: -.3rem 0 .8rem; }
 .niva-loyper ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .niva-loyper li::marker { content: none; }
-.niva-loyper li a { display: flex; flex-direction: column; gap: .15rem; padding: .7rem .9rem; border: 1px solid $line; border-radius: 10px; text-decoration: none; color: $chalk; }
-.niva-loyper li a::after { content: "→"; align-self: flex-end; margin-top: -1.4rem; color: $yellow; }
+.niva-loyper li a { position: relative; display: flex; flex-direction: column; gap: .15rem; padding: .7rem 2.2rem .7rem .9rem; border: 1px solid $line; border-radius: 10px; text-decoration: none; color: $chalk; }
+.niva-loyper li a::after { content: "→"; position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); color: $yellow; }   // egen plass til høyre, så pila aldri legger seg oppå teksten
 .niva-loyper li a:hover { border-color: $yellow; }
 .nl-navn { font-weight: 700; }
 .nl-kode { font-size: .8rem; color: $dust; }
