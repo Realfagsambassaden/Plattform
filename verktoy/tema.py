@@ -154,6 +154,15 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
         for x in finnes:
             side = next((s for s in sider_per_tema.get(side_tema.get(x), []) if s['qmd'] == x), None)
             if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in ut: ut.append(f"{side_tema[x]}/{side['undertema']}")
+        # Arbeidskrav per økt: «<lærebok>/kapitler/<kap>/<side>.qmd: <oppgavetittel>». Studieappen finner oppgaven i oppgaver.json.
+        def krav_av(refs):
+            l = []
+            for ref in refs:
+                sti, _, tit = ref.partition(': ')
+                if not (P / sti).exists(): print(f'  ADVARSEL: løypa {L["id"]}: arbeidskrav på {sti}, som ikke finnes'); continue
+                if tit.strip() not in (P / sti).read_text(encoding='utf-8'): print(f'  ADVARSEL: løypa {L["id"]}: fant ikke oppgaven «{tit.strip()}» på {sti}')
+                l.append({'url': '/' + sti.replace('.qmd', '.html'), 'tittel': tit.strip()})
+            return l
         def ut_av(sider):
             l = []
             for x in sider:
@@ -162,7 +171,7 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
                 if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in l: l.append(f"{side_tema[x]}/{side['undertema']}")
             return l
         uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut, **({'tekst': k['tekst'].strip()} if k.get('tekst') else {}),
-                         **({'okter': [{'tittel': o.get('tittel', ''), 'undertemaer': ut_av(o.get('sider') or [])} for o in okter]} if okter else {})})
+                         **({'okter': [{'tittel': o.get('tittel', ''), 'undertemaer': ut_av(o.get('sider') or []), 'arbeidskrav': krav_av(o.get('arbeidskrav') or [])} for o in okter]} if okter else {})})
     (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
     loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse')},
                    'oversikt': f'loyper/{L["id"]}.qmd', 'sider': rekke, 'struktur': [{'tittel': None, 'kapitler': kaps}], 'niva': L.get('niva'), 'uker': uker_kap})
