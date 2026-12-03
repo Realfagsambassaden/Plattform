@@ -3532,7 +3532,7 @@ function studieStart() {
       if (!d || !d.sider) return;   // uten oversikten lenker vi til alle undertemaer
       var titler = {}; (d.temarekke || []).forEach(function (x) { titler[x.url] = x.tittel; });
       ALLE_LOYPER = d.loyper || [];
-      LOYPER = ALLE_LOYPER.filter(function (x) { return x.uker && x.uker.length; });
+      LOYPER = ALLE_LOYPER.filter(function (x) { return x.uker && x.uker.length; }).concat(d.kursmaler || []);   // kursmaler: skjulte løyper, bare til kursbyggeren
       FINNES = {}; Object.keys(d.sider).forEach(function (k) { var u = d.sider[k].undertemaUrl; if (u) (FINNES[u] = FINNES[u] || []).push({ url: '..' + k, tittel: titler[k] || '', niva: d.sider[k].niva || '' }); });
     }),
     window.fhKonto(),
