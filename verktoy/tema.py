@@ -376,7 +376,7 @@ sok.sort(key=lambda x: x['t'].lower())
                 **{k: L[k] for k in ('beskrivelse', 'institusjon', 'emnekode', 'niva') if L.get(k)},
                 'sider': [{'url': html(s['qmd']), 'tittel': s['tittel'], **({'ut': side_ut[s['qmd']]} if side_ut.get(s['qmd']) else {})} for s in L['sider']],
                 **({'uker': L['uker']} if L.get('uker') else {})} for L in loyper],
-    'kursmaler': [{'id': L['id'], 'tittel': L['tittel'], 'uker': L['uker']} for L in kursmaler if L.get('uker')],
+    'kursmaler': [{'id': L['id'], 'tittel': L['tittel'], 'niva': L.get('niva'), 'uker': L['uker']} for L in kursmaler if L.get('uker')],
     'sider': side_info}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 # ---- sidemeny (én, etter temaer) og toppmeny
