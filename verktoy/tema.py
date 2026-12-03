@@ -129,7 +129,8 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
         finnes = [x for x in k.get('sider') or [] if (P / x).exists()]
         for x in k.get('sider') or []:
             if x not in finnes: print(f'  ADVARSEL: løypa {L["id"]} viser til {x}, som ikke finnes')
-        if not finnes: continue
+        if not finnes and not k.get('uke'): continue
+        # Et kapittel uten sider, men med uke (påske, repetisjon), blir en uke uten undertemaer i kursbyggeren.
         q.append(f'### {k["tittel"]}' + (f' <span class="loype-uke">uke {k["uke"]}</span>' if k.get('uke') else ''))
         q.append('')
         if k.get('tekst'): q += [k['tekst'].strip(), '']
@@ -145,7 +146,7 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
         for x in finnes:
             side = next((s for s in sider_per_tema.get(side_tema.get(x), []) if s['qmd'] == x), None)
             if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in ut: ut.append(f"{side_tema[x]}/{side['undertema']}")
-        uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut})
+        uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut, **({'tekst': k['tekst'].strip()} if k.get('tekst') else {})})
     (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
     loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse')},
                    'oversikt': f'loyper/{L["id"]}.qmd', 'sider': rekke, 'struktur': [{'tittel': None, 'kapitler': kaps}], 'niva': L.get('niva'), 'uker': uker_kap})
