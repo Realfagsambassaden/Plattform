@@ -24,6 +24,7 @@ kapitler:
   - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
+  - ingeniorfysikk/kapitler/02-kinematikk/05-rotasjonskinematikk.qmd
 - tittel: 'Dynamikk: bevegelsesmengde, krefter og Newtons lover'
   sider:
   - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
@@ -42,14 +43,14 @@ kapitler:
   sider:
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/03-massesenter.qmd
-- tittel: Rotasjon
+- tittel: Rotasjonsdynamikk og energi ved rotasjon
   sider:
-  - ingeniorfysikk/kapitler/06-rotasjon/01-rotasjonskinematikk.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/02-treghetsmoment.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/03-kraftmoment-og-rulling.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/03b-energibevaring-med-rulling.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/04-statisk-likevekt.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/05-dreieimpuls.qmd
+  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/01-kraftmoment-og-treghetsmoment.qmd
+  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/02-rulling.qmd
+  - ingeniorfysikk/kapitler/04-arbeid-og-energi/04-rotasjonsenergi.qmd
+  - ingeniorfysikk/kapitler/04-arbeid-og-energi/05-energibevaring-med-rulling.qmd
+  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/03-statisk-likevekt.qmd
+  - ingeniorfysikk/kapitler/03b-rotasjonsdynamikk/04-dreieimpuls.qmd
 - tittel: Fluidmekanikk
   sider:
   - ingeniorfysikk/kapitler/08-fluidmekanikk/01-tetthet-og-trykk.qmd
