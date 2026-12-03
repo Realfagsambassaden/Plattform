@@ -984,7 +984,7 @@ function studieStart() {
     L.uker.forEach(function (k) {
       var ut = k.undertemaer.map(function (x) { return NETTSTED + '/' + x; }).filter(function (x) { var p = x.split('/'); return K[p[1]] && K[p[1]].undertemaer[p[2]]; });
       var n = ukerAv(k.uke).n, per = Math.ceil(ut.length / n), uker = [];
-      for (var i = 0; i < n; i++) { uke++; uker.push({ undertemaer: ut.slice(i * per, (i + 1) * per), notat: i ? '' : k.tittel, kal: forste ? ((forste + uke - 2) % 52) + 1 : null }); }
+      for (var i = 0; i < n; i++) { uke++; uker.push({ undertemaer: per ? ut.slice(i * per, (i + 1) * per) : [], notat: i ? '' : (k.tittel + (k.tekst ? ' · ' + k.tekst.replace(/\*\*/g, '').replace(/\s+/g, ' ') : '')).slice(0, 200), kal: forste ? ((forste + uke - 2) % 52) + 1 : null }); }
       var treff = gamle.filter(function (g) { return g.kal && uker.some(function (w) { return w.kal === g.kal; }) && !brukteM[g.m.id]; })[0];
       var m = { navn: k.tittel.slice(0, 60), uker: uker };
       if (treff) { brukteM[treff.m.id] = 1; m.id = treff.m.id; m.beskjeder = treff.m.beskjeder || [];

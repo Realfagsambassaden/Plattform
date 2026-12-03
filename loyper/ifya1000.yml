@@ -24,21 +24,22 @@ kapitler:
   - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
-- tittel: 'Dynamikk: krefter og Newtons lover'
+- tittel: 'Dynamikk: bevegelsesmengde, krefter og Newtons lover'
   sider:
+  - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/01-newtons-lover.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
+  - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
 - tittel: Arbeid og energi
   sider:
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
-- tittel: Bevegelsesmengde og kollisjoner
+- tittel: Støt og massesenter
   sider:
-  - ingeniorfysikk/kapitler/05-bevegelsesmengde/01-bevegelsesmengde-og-kraftstot.qmd
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/03-massesenter.qmd
 - tittel: Rotasjon

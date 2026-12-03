@@ -1,5 +1,11 @@
-# Løype: IFYA1002 Fysikk (NTNU Ålesund). Plukker ut sidene emnet trenger fra læreboka Ingeniørfysikk (kilde: utvalg, se verktoy/tema.py).
-# Temasidene er generelle (AGENTS.md §3). Alt om emnet hører hjemme her. Legg gjerne til «uke:» per kapittel.
+# Løype: IFYA1002 Fysikk (NTNU Ålesund), vår 2027. Plukker ut sidene emnet trenger fra læreboka Ingeniørfysikk
+# (kilde: utvalg, se verktoy/tema.py). Temasidene er generelle (AGENTS.md §3). Alt om emnet hører hjemme her.
+# Bygd fra den felles pensumlista på Canvas («Felles IFYX1002 Pensumliste (mekanikk + elmag)», lest 3. des. 2026),
+# og Bens plan: undervisning hver onsdag, uke 2–8 mekanikk, så elmag, påske i uke 12, 14 undervisningsuker
+# og en repetisjonsuke til slutt. Bevegelsesmengden kommer først i dynamikken (uke 4), som i TRES-fysikken. «uke» er kalenderuke. Kursbyggeren i studieappen («Bygg etter løype») lager
+# én modul per kapittel her, og «tekst» blir notatet til uka (maks ca. 200 tegn).
+# Sider der pensumlista sier «ikke pensum» for hele innholdet, er tatt ut: massesenter, statisk likevekt, dreieimpuls,
+# dielektrikum, Gauss' lov og induktans (de tre siste er ikke med i kapitlene på lista).
 id: ifya1002
 tittel: IFYA1002 Fysikk
 institusjon: NTNU Ålesund
@@ -8,47 +14,64 @@ niva: ingenior
 kilde: utvalg
 beskrivelse: Mekanikk, elektrisitet og magnetisme for ingeniørstudenter.
 tekst: |
-  Emnet har to deler: **grunnleggende mekanikk** og **elektrisitet og magnetisme**. Mekanikkdelen er den samme som i IFYA1000.
+  Emnet har to deler: **grunnleggende mekanikk** (uke 2–8, felles med IFYA1000) og **elektrisitet og magnetisme** (uke 9–16). Uke 17 er repetisjon.
 
-  Eksamen er skriftlig og digital (4 timer). Ingen trykte eller håndskrevne hjelpemidler, bare en enkel kalkulator. For å gå opp til eksamen må regneøvingene og laboratorierapporten være godkjent.
+  **Undervisning hver onsdag:** oversiktsforelesning om morgenen, veiledet selvstendig arbeid før og etter lunsj, og oppsummeringsforelesning på slutten av dagen. Den nøyaktige dagsplanen står på Canvas.
+
+  Eksamen er skriftlig og digital (4 timer). Ingen trykte eller håndskrevne hjelpemidler, bare en enkel kalkulator.
 kapitler:
-- tittel: 'Introduksjon: størrelser, enheter og vektorer'
+- tittel: 'Enheter, måling og vektorer'
+  uke: 2
+  tekst: 'Til orientering: dimensjonsanalyse. Ikke pensum: overslag og Fermi-beregninger.'
   sider:
   - ingeniorfysikk/kapitler/01-introduksjon/01-hva-er-fysikk.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/02-enheter.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/03-signifikante-sifre.qmd
   - ingeniorfysikk/kapitler/01-introduksjon/04-vektorer.qmd
-- tittel: 'Kinematikk: beskrivelse av bevegelse'
+- tittel: 'Bevegelse i én, to og tre dimensjoner'
+  uke: 3
+  tekst: 'Ikke pensum: relativ bevegelse.'
   sider:
   - ingeniorfysikk/kapitler/02-kinematikk/01-posisjon-fart-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/02-konstant-akselerasjon.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/03-skratt-kast.qmd
   - ingeniorfysikk/kapitler/02-kinematikk/04-sirkelbevegelse.qmd
-- tittel: 'Dynamikk: krefter og Newtons lover'
+- tittel: Bevegelsesmengde, kraft og Newtons lover
+  uke: 4
   sider:
+  - ingeniorfysikk/kapitler/03-dynamikk/00-bevegelsesmengde-og-kraft.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/01-newtons-lover.qmd
-  - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/03-krefter-i-planet.qmd
+- tittel: Anvendelser av Newtons lover og bevaring av bevegelsesmengde
+  uke: 5
+  tekst: 'Ikke pensum: friksjon på atomnivå, akselererte referansesystemer, støt og eksplosjoner i flere dimensjoner.'
+  sider:
+  - ingeniorfysikk/kapitler/03-dynamikk/02-friksjon-fjaer-trinser.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/04-sirkelbevegelse-og-krefter.qmd
   - ingeniorfysikk/kapitler/03-dynamikk/05-luftmotstand.qmd
+  - ingeniorfysikk/kapitler/03-dynamikk/06-bevaring-av-bevegelsesmengde.qmd
 - tittel: Arbeid og energi
+  uke: 6
+  tekst: 'Ikke pensum: konservative og ikke-konservative krefter, potensialdiagrammer og energikilder.'
   sider:
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/01-arbeid-og-kinetisk-energi.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/02-potensiell-energi-og-energibevaring.qmd
   - ingeniorfysikk/kapitler/04-arbeid-og-energi/03-effekt.qmd
-- tittel: Bevegelsesmengde og kollisjoner
+- tittel: Støt
+  uke: 7
+  tekst: 'Ikke pensum: støt i flere dimensjoner, massesenter og rakettframdrift.'
   sider:
-  - ingeniorfysikk/kapitler/05-bevegelsesmengde/01-bevegelsesmengde-og-kraftstot.qmd
   - ingeniorfysikk/kapitler/05-bevegelsesmengde/02-bevaring-og-kollisjoner.qmd
-  - ingeniorfysikk/kapitler/05-bevegelsesmengde/03-massesenter.qmd
-- tittel: Rotasjon
+- tittel: Rotasjon og rulling
+  uke: 8
+  tekst: 'Ikke pensum: kryssprodukter i rotasjon, dreieimpuls og gyroskop.'
   sider:
   - ingeniorfysikk/kapitler/06-rotasjon/01-rotasjonskinematikk.qmd
   - ingeniorfysikk/kapitler/06-rotasjon/02-treghetsmoment.qmd
   - ingeniorfysikk/kapitler/06-rotasjon/03-kraftmoment-og-rulling.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/04-statisk-likevekt.qmd
-  - ingeniorfysikk/kapitler/06-rotasjon/05-dreieimpuls.qmd
 - tittel: Elektrisk ladning og felt
+  uke: 9
+  tekst: 'Ikke pensum: elektriske dipoler.'
   sider:
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/01-elektrisk-ladning.qmd
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/02-coulombs-lov.qmd
@@ -57,16 +80,22 @@ kapitler:
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/04b-kontinuerlige-ladningsfordelinger.qmd
   - ingeniorfysikk/kapitler/11-elektrisk-ladning-og-felt/05-ladning-i-homogent-felt.qmd
 - tittel: Elektrisk potensial
+  uke: 10
+  tekst: 'Ikke pensum: potensial fra kontinuerlige fordelinger, felt fra potensial, ekvipotensialflater.'
   sider:
   - ingeniorfysikk/kapitler/12-elektrisk-potensial/01-elektrisk-potensiell-energi.qmd
   - ingeniorfysikk/kapitler/12-elektrisk-potensial/02-elektrisk-potensial-og-spenning.qmd
 - tittel: Kondensatorer
+  uke: 11
+  tekst: 'Ikke pensum: kulekondensatorer og dielektrikum.'
   sider:
   - ingeniorfysikk/kapitler/13-kondensatorer/01-kapasitans.qmd
   - ingeniorfysikk/kapitler/13-kondensatorer/02-serie-og-parallell.qmd
   - ingeniorfysikk/kapitler/13-kondensatorer/03-energi-i-kondensator.qmd
-  - ingeniorfysikk/kapitler/13-kondensatorer/04-dielektrikum.qmd
-- tittel: Strøm og kretser
+- tittel: Påske – ingen undervisning
+  uke: 12
+- tittel: Strøm og likestrømskretser
+  uke: 13
   sider:
   - ingeniorfysikk/kapitler/14-strom-og-kretser/01-elektrisk-strom.qmd
   - ingeniorfysikk/kapitler/14-strom-og-kretser/02-resistans-og-resistivitet.qmd
@@ -75,12 +104,14 @@ kapitler:
   - ingeniorfysikk/kapitler/14-strom-og-kretser/05-elektrisk-effekt.qmd
   - ingeniorfysikk/kapitler/14-strom-og-kretser/06-rc-kretser.qmd
 - tittel: Magnetiske krefter og felt
+  uke: 14
   sider:
   - ingeniorfysikk/kapitler/15-magnetiske-krefter/01-magnetfelt.qmd
   - ingeniorfysikk/kapitler/15-magnetiske-krefter/02-kraft-pa-ladning.qmd
   - ingeniorfysikk/kapitler/15-magnetiske-krefter/03-kraft-pa-leder.qmd
   - ingeniorfysikk/kapitler/15-magnetiske-krefter/04-dreiemoment-pa-stromsloyfe.qmd
 - tittel: Kilder til magnetfelt
+  uke: 15
   sider:
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/01-biot-savarts-lov.qmd
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/02-kraft-mellom-ledere.qmd
@@ -88,7 +119,67 @@ kapitler:
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/04-solenoide.qmd
   - ingeniorfysikk/kapitler/16-kilder-til-magnetfelt/05-magnetisme-i-materialer.qmd
 - tittel: Elektromagnetisk induksjon
+  uke: 16
   sider:
   - ingeniorfysikk/kapitler/17-induksjon/01-faraday-og-lenz.qmd
   - ingeniorfysikk/kapitler/17-induksjon/02-bevegelses-emf.qmd
   - ingeniorfysikk/kapitler/17-induksjon/03-generator-og-motor.qmd
+- tittel: Repetisjon
+  uke: 17
+  tekst: 'Repetisjon og eksamenstrening.'
+
+# Pensumlista slik den står på Canvas (OpenStax University Physics, vol. 1 for mekanikk og vol. 2 for elmag).
+# «alt», «orientering», «ikke», eller en merknad. Tom = ikke merket på Canvas ennå (regnes som pensum). Brukes ikke av byggeskriptet.
+pensum:
+  mekanikk:
+    '1.1 Fysikkens fagområde og størrelsesskalaer': alt
+    '1.2 Enheter og standarder': alt
+    '1.3 Omregning av enheter': alt
+    '1.4 Dimensjonsanalyse': orientering
+    '1.5 Overslag og Fermi-beregninger': ikke
+    '1.6 Gjeldende sifre': alt
+    '1.7 Problemløsing i fysikk': alt
+    '2.1–2.4 Vektorer': ''
+    '3.1–3.6 Bevegelse langs en rett linje': alt
+    '4.1–4.4 Bevegelse i to og tre dimensjoner': alt
+    '4.5 Relativ bevegelse': ikke
+    '5.1–5.7 Newtons lover': alt
+    '5.3 Newtons andre lov': 'alt, eller bare fram til «Newton’s Second Law and Momentum»?'
+    '6.1 Problemløsing med Newtons lover': alt
+    '6.2 Friksjon': 'alt bortsett fra «Atomic-scale Explanations of Friction»'
+    '6.3 Sentripetalkraft': 'alt fram til «Inertial Forces and Noninertial (accelerated) Frames»?'
+    '6.4 Luft- og væskemotstand og terminalfart': 'alt (Stokes’ lov?)'
+    '7.1–7.4 Arbeid, kinetisk energi, effekt': alt
+    '8.1 Potensiell energi i et system': alt
+    '8.2 Konservative og ikke-konservative krefter': ikke
+    '8.3 Bevaring av energi': alt
+    '8.4 Diagrammer for potensiell energi og stabilitet': ikke
+    '8.5 Energikilder': ikke
+    '9.1–9.3 Bevegelsesmengde, kraftimpuls, bevaring': alt
+    '9.4 Typer støt': 'alt fram til «Subatomic Collisions and Momentum»'
+    '9.5–9.7 Støt i flere dimensjoner, massesenter, rakett': ikke
+    '10.1 Rotasjonsstørrelser': 'alt unntatt kryssproduktene'
+    '10.2–10.8 Rotasjon om en fast akse': alt
+    '11.1 Rullebevegelse': alt
+    '11.2–11.4 Dreieimpuls, bevaring, gyroskop': ikke
+  elmag:
+    '5.1 Elektrisk ladning': alt
+    '5.2 Ledere, isolatorer og ladning ved influens': ''
+    '5.3 Coulombs lov': alt
+    '5.4 Elektrisk felt': alt
+    '5.5 Beregning av elektriske felt fra ladningsfordelinger': ''
+    '5.6 Elektriske feltlinjer': alt
+    '5.7 Elektriske dipoler': ikke
+    '7.1 Elektrisk potensiell energi': alt
+    '7.2 Elektrisk potensial og potensialforskjell': 'alt (men lite regning med integralene)'
+    '7.3 Beregning av elektrisk potensial': 'alt fram til «Potential of Continuous Charge Distributions»'
+    '7.4–7.6 Felt fra potensial, ekvipotensialflater, anvendelser': ikke
+    '8.1 Kondensatorer og kapasitans': 'alt fram til «Spherical Capacitors»'
+    '8.2 Serie- og parallellkobling': alt
+    '8.3 Energi lagret i en kondensator': 'alt?'
+    '8.4–8.5 Dielektrikum': ikke
+    '9.1–9.6 Elektrisk strøm og resistans': ''
+    '10.1–10.6 Likestrømskretser': ''
+    '11.1–11.7 Magnetiske krefter og felt': ''
+    '12.1–12.7 Kilder til magnetfelt': ''
+    '13.1–13.7 Elektromagnetisk induksjon': ''
