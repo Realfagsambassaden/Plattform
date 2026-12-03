@@ -76,6 +76,9 @@ function start() {
     }
     rot.querySelectorAll('[role="tab"]').forEach(function (b) { b.onclick = function () { velg(b.dataset.fane); }; });
     velg(fane);
+    // Invitasjon til et lærerteam (?neste=studie&epost=…): e-posten står klar i registreringen.
+    var invitert = new URLSearchParams(location.search).get('epost');
+    if (invitert) skjema.epost.value = invitert.slice(0, 200);
 
     rot.querySelector('[data-handling="glemt"]').onclick = function (ev) {
       ev.preventDefault();

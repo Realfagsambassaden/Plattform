@@ -91,13 +91,27 @@ create table if not exists public.kurs_deltaker (
   primary key (kurs, student)
 );
 
--- Lærerteam (3. des. 2026): flere undervisere kan lage og drive et kurs sammen. Den som opprettet kurset (eier) kan
--- legge til og fjerne lærere og slette kurset; alle i teamet kan ellers gjøre det samme som eieren.
+-- Lærerteam (3. des. 2026): flere lærere driver et kurs sammen, med roller (Bens beslutning):
+--   faglærer          – den som opprettet kurset (eier), og andre faglærere: alt, også å styre teamet. Bare eieren sletter kurset.
+--   hovedhjelpelærer  – som hjelpelærer + beskjeder og opplegg (moduler, arbeidskrav, materiale).
+--   hjelpelærer       – ser studentene og statistikken, og tar oppmøte.
+-- Den som legges til uten konto, får en invitasjon (kurs_invitasjon) og havner i teamet når kontoen er laget.
 create table if not exists public.kurs_larer (
   kurs     uuid not null references public.kurs (id) on delete cascade,
   larer    uuid not null references auth.users (id) on delete cascade,
   lagt_til timestamptz not null default now(),
   primary key (kurs, larer)
+);
+alter table public.kurs_larer add column if not exists rolle text not null default 'hjelpelarer';
+alter table public.kurs_larer drop constraint if exists kurs_larer_rolle_sjekk;
+alter table public.kurs_larer add constraint kurs_larer_rolle_sjekk check (rolle in ('faglarer', 'hovedhjelpelarer', 'hjelpelarer'));
+create table if not exists public.kurs_invitasjon (
+  kurs        uuid not null references public.kurs (id) on delete cascade,
+  epost       text not null,
+  rolle       text not null default 'hjelpelarer' check (rolle in ('faglarer', 'hovedhjelpelarer', 'hjelpelarer')),
+  invitert_av uuid references auth.users (id) on delete set null,
+  opprettet   timestamptz not null default now(),
+  primary key (kurs, epost)
 );
 
 -- Hjelpefunksjoner (security definer, så reglene under ikke går i ring).
@@ -106,10 +120,16 @@ create or replace function public.er_kurseier(k uuid) returns boolean
   language sql stable security definer set search_path = public as
   $$ select exists (select 1 from kurs where id = k and eier = auth.uid())
          or exists (select 1 from kurs_larer where kurs = k and larer = auth.uid()) $$;
--- er_kursansvarlig: bare den som opprettet kurset (lærerteamet og sletting).
+-- er_kursredaktor: faglærer eller hovedhjelpelærer (beskjeder og opplegg: kursraden, arbeidskrav, materiale).
+create or replace function public.er_kursredaktor(k uuid) returns boolean
+  language sql stable security definer set search_path = public as
+  $$ select exists (select 1 from kurs where id = k and eier = auth.uid())
+         or exists (select 1 from kurs_larer where kurs = k and larer = auth.uid() and rolle in ('faglarer', 'hovedhjelpelarer')) $$;
+-- er_kursansvarlig: faglærer (eieren eller en faglærer i teamet) – styrer lærerteamet.
 create or replace function public.er_kursansvarlig(k uuid) returns boolean
   language sql stable security definer set search_path = public as
-  $$ select exists (select 1 from kurs where id = k and eier = auth.uid()) $$;
+  $$ select exists (select 1 from kurs where id = k and eier = auth.uid())
+         or exists (select 1 from kurs_larer where kurs = k and larer = auth.uid() and rolle = 'faglarer') $$;
 create or replace function public.er_deltaker(k uuid) returns boolean
   language sql stable security definer set search_path = public as
   $$ select exists (select 1 from kurs_deltaker where kurs = k and student = auth.uid()) $$;
@@ -151,7 +171,7 @@ drop policy if exists "kurs: endre"  on public.kurs;
 drop policy if exists "kurs: slette" on public.kurs;
 create policy "kurs: lese"   on public.kurs for select to authenticated using (public.er_kurseier(id) or public.er_deltaker(id));
 create policy "kurs: lage"   on public.kurs for insert to authenticated with check (eier = auth.uid());
-create policy "kurs: endre"  on public.kurs for update to authenticated using (public.er_kurseier(id)) with check (public.er_kurseier(id));
+create policy "kurs: endre"  on public.kurs for update to authenticated using (public.er_kursredaktor(id)) with check (public.er_kursredaktor(id));
 create policy "kurs: slette" on public.kurs for delete to authenticated using (eier = auth.uid());
 
 -- Påmelding: krever kurset innsyn, må samtykket være gitt. Samtykket kan ikke endres i ettertid; trekk det ved å melde deg av.
@@ -204,9 +224,9 @@ create or replace function public.kurs_antall(k uuid) returns int
 grant select, insert, update, delete on public.studie_innstillinger, public.studie_svar, public.studie_ukevurdering,
                                          public.kurs, public.kurs_deltaker to authenticated;
 revoke all on public.studie_innstillinger, public.studie_svar, public.studie_ukevurdering, public.kurs, public.kurs_deltaker from anon;
-revoke execute on function public.er_kurseier(uuid), public.er_kursansvarlig(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
+revoke execute on function public.er_kurseier(uuid), public.er_kursredaktor(uuid), public.er_kursansvarlig(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
   public.finn_kurs(text), public.kurs_oversikt(uuid), public.kurs_antall(uuid) from public, anon;
-grant execute on function public.er_kurseier(uuid), public.er_kursansvarlig(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
+grant execute on function public.er_kurseier(uuid), public.er_kursredaktor(uuid), public.er_kursansvarlig(uuid), public.er_deltaker(uuid), public.kurs_krever_innsyn(uuid), public.har_innsyn(uuid),
   public.finn_kurs(text), public.kurs_oversikt(uuid), public.kurs_antall(uuid) to authenticated;
 
 -- =====================================================================
@@ -405,7 +425,7 @@ alter table public.studie_quiz enable row level security;
 drop policy if exists "ovelser: lese"  on public.ovelser;
 drop policy if exists "ovelser: eier" on public.ovelser;
 create policy "ovelser: lese" on public.ovelser for select to authenticated using (public.er_kurseier(kurs) or public.er_deltaker(kurs));
-create policy "ovelser: eier" on public.ovelser for all to authenticated using (public.er_kurseier(kurs)) with check (public.er_kurseier(kurs));
+create policy "ovelser: eier" on public.ovelser for all to authenticated using (public.er_kursredaktor(kurs)) with check (public.er_kursredaktor(kurs));
 -- Quizresultater: studenten lager og leser sine egne. De kan ikke endres i ettertid. Tidspunktet settes av databasen.
 drop policy if exists "studie_quiz: lese" on public.studie_quiz;
 drop policy if exists "studie_quiz: lage" on public.studie_quiz;
@@ -654,7 +674,7 @@ create table if not exists public.kurs_materiale (
 );
 alter table public.kurs_materiale enable row level security;
 drop policy if exists "kurs_materiale: eier" on public.kurs_materiale;
-create policy "kurs_materiale: eier" on public.kurs_materiale for all to authenticated using (public.er_kurseier(kurs)) with check (public.er_kurseier(kurs));
+create policy "kurs_materiale: eier" on public.kurs_materiale for all to authenticated using (public.er_kursredaktor(kurs)) with check (public.er_kursredaktor(kurs));
 grant select, insert, update, delete on public.kurs_materiale to authenticated;
 revoke all on public.kurs_materiale from anon;
 
@@ -1191,41 +1211,82 @@ grant execute on function public.handskrift_laering() to authenticated;
 
 
 -- =====================================================================
--- Lærerteam (3. des. 2026). Tabellen kurs_larer står øverst (ved kurs). Eieren legger til lærere med e-post; bare
--- brukere som er undervisere (eller admin) kan legges til. Alle i teamet ser hverandre; en lærer kan forlate teamet selv.
+-- Lærerteam (3. des. 2026). Tabellene kurs_larer og kurs_invitasjon og rollene står øverst (ved kurs). En faglærer legger
+-- til lærere med e-post og velger rolle; har personen ikke konto, lagres en invitasjon (og workeren sender e-post,
+-- /kurs/inviter), og bruk_invitasjoner() gjør den om til en plass i teamet når personen logger inn med bekreftet e-post.
 alter table public.kurs_larer enable row level security;
 drop policy if exists "kurs_larer: lese" on public.kurs_larer;
 create policy "kurs_larer: lese" on public.kurs_larer for select to authenticated using (public.er_kurseier(kurs));
 grant select on public.kurs_larer to authenticated;
 revoke all on public.kurs_larer from anon;
+alter table public.kurs_invitasjon enable row level security;
+drop policy if exists "kurs_invitasjon: lese" on public.kurs_invitasjon;
+create policy "kurs_invitasjon: lese" on public.kurs_invitasjon for select to authenticated using (public.er_kurseier(kurs));
+grant select on public.kurs_invitasjon to authenticated;
+revoke all on public.kurs_invitasjon from anon;
 
 create or replace function public.mine_laererkurs()
   returns setof public.kurs language sql stable security definer set search_path = public as
   $$ select * from kurs where eier = auth.uid() or id in (select kurs from kurs_larer where larer = auth.uid()) order by opprettet $$;
 
+-- Teamet med roller, og ventende invitasjoner (larer er da null). Bare for lærerne i kurset.
+drop function if exists public.kurs_team(uuid);
 create or replace function public.kurs_team(k uuid)
-  returns table (larer uuid, epost text, navn text, eier boolean)
+  returns table (larer uuid, epost text, navn text, eier boolean, rolle text, invitert boolean)
   language sql stable security definer set search_path = public, auth as
 $$
-  select u.id, u.email::text, coalesce((select p.navn from profiler p where p.id = u.id), ''), u.id = c.eier
-    from kurs c join auth.users u on u.id = c.eier or u.id in (select l.larer from kurs_larer l where l.kurs = c.id)
-   where c.id = k and public.er_kurseier(k)
-   order by (u.id = c.eier) desc, u.email
+  select * from (
+    select u.id, u.email::text, coalesce((select p.navn from profiler p where p.id = u.id), ''), u.id = c.eier,
+           case when u.id = c.eier then 'faglarer' else (select l.rolle from kurs_larer l where l.kurs = c.id and l.larer = u.id) end, false
+      from kurs c join auth.users u on u.id = c.eier or u.id in (select l.larer from kurs_larer l where l.kurs = c.id)
+     where c.id = k and public.er_kurseier(k)
+    union all
+    select null::uuid, i.epost, '', false, i.rolle, true from kurs_invitasjon i where i.kurs = k and public.er_kurseier(k)
+  ) t (larer, epost, navn, eier, rolle, invitert)
+  order by eier desc, invitert, case rolle when 'faglarer' then 0 when 'hovedhjelpelarer' then 1 else 2 end, epost
 $$;
 
-create or replace function public.kurs_legg_til_larer(k uuid, epost text) returns text
+-- Lærerteamet slik studentene ser det: navn og rolle (e-post bare når navnet mangler). For deltakere og lærere.
+create or replace function public.kurs_larerteam(k uuid)
+  returns table (navn text, rolle text, eier boolean)
+  language sql stable security definer set search_path = public, auth as
+$$
+  select coalesce(nullif(trim(p.navn), ''), u.email::text),
+         case when u.id = c.eier then 'faglarer' else (select l.rolle from kurs_larer l where l.kurs = c.id and l.larer = u.id) end, u.id = c.eier
+    from kurs c join auth.users u on u.id = c.eier or u.id in (select l.larer from kurs_larer l where l.kurs = c.id)
+         left join profiler p on p.id = u.id
+   where c.id = k and (public.er_deltaker(k) or public.er_kurseier(k))
+   order by (u.id = c.eier) desc, 2, 1
+$$;
+
+-- Legg til en lærer. Svar: 'lagt_til', 'invitert' (ingen konto ennå) eller 'deg_selv'.
+drop function if exists public.kurs_legg_til_larer(uuid, text);
+create or replace function public.kurs_legg_til_larer(k uuid, epost text, rolle text default 'hjelpelarer') returns text
   language plpgsql security definer set search_path = public, auth as
 $$
-declare ny uuid;
+declare ny uuid; e text := lower(trim(epost));
 begin
-  if not public.er_kursansvarlig(k) then raise exception 'Bare den som opprettet kurset kan legge til lærere.'; end if;
-  select u.id into ny from auth.users u where lower(u.email) = lower(trim(epost));
-  if ny is null then raise exception 'Fant ingen bruker med den e-posten. Be læreren lage en konto først.'; end if;
-  if coalesce((select rolle from profiler where id = ny), 'student') not in ('underviser', 'admin') then
-    raise exception 'Brukeren er ikke underviser ennå. Gi en underviserkode først (Min side).'; end if;
-  if ny = (select eier from kurs where id = k) then return 'Det er deg selv.'; end if;
-  insert into kurs_larer (kurs, larer) values (k, ny) on conflict do nothing;
-  return 'ok';
+  if not public.er_kursansvarlig(k) then raise exception 'Bare faglærer kan legge til lærere i teamet.'; end if;
+  if rolle not in ('faglarer', 'hovedhjelpelarer', 'hjelpelarer') then raise exception 'Ukjent rolle.'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Det ser ikke ut som en e-postadresse.'; end if;
+  select u.id into ny from auth.users u where lower(u.email) = e;
+  if ny is null then
+    insert into kurs_invitasjon (kurs, epost, rolle, invitert_av) values (k, e, rolle, auth.uid())
+      on conflict on constraint kurs_invitasjon_pkey do update set rolle = excluded.rolle, invitert_av = excluded.invitert_av, opprettet = now();
+    return 'invitert';
+  end if;
+  if ny = (select c.eier from kurs c where c.id = k) then return 'deg_selv'; end if;
+  insert into kurs_larer (kurs, larer, rolle) values (k, ny, rolle) on conflict on constraint kurs_larer_pkey do update set rolle = excluded.rolle;
+  return 'lagt_til';
+end $$;
+
+create or replace function public.kurs_sett_rolle(k uuid, l uuid, rolle text) returns void
+  language plpgsql security definer set search_path = public as
+$$
+begin
+  if not public.er_kursansvarlig(k) then raise exception 'Bare faglærer kan endre roller.'; end if;
+  if rolle not in ('faglarer', 'hovedhjelpelarer', 'hjelpelarer') then raise exception 'Ukjent rolle.'; end if;
+  update kurs_larer set rolle = kurs_sett_rolle.rolle where kurs = k and larer = l;
 end $$;
 
 create or replace function public.kurs_fjern_larer(k uuid, l uuid) returns void
@@ -1236,5 +1297,44 @@ begin
   delete from kurs_larer where kurs = k and larer = l;
 end $$;
 
-revoke execute on function public.mine_laererkurs(), public.kurs_team(uuid), public.kurs_legg_til_larer(uuid, text), public.kurs_fjern_larer(uuid, uuid) from public, anon;
-grant execute on function public.mine_laererkurs(), public.kurs_team(uuid), public.kurs_legg_til_larer(uuid, text), public.kurs_fjern_larer(uuid, uuid) to authenticated;
+create or replace function public.kurs_fjern_invitasjon(k uuid, epost text) returns void
+  language plpgsql security definer set search_path = public as
+$$
+begin
+  if not public.er_kursansvarlig(k) then raise exception 'ikke tillatt'; end if;
+  delete from kurs_invitasjon i where i.kurs = k and i.epost = lower(trim(kurs_fjern_invitasjon.epost));
+end $$;
+
+-- Til e-posten workeren sender: kursnavn, rolle og hvem som inviterer. Bare for faglærer, og bare for en ventende invitasjon.
+create or replace function public.kurs_invitasjon_info(k uuid, epost text)
+  returns table (kursnavn text, rolle text, fra text, fra_epost text)
+  language sql stable security definer set search_path = public, auth as
+$$
+  select c.navn, i.rolle, coalesce(nullif(trim(p.navn), ''), u.email::text), u.email::text
+    from kurs_invitasjon i join kurs c on c.id = i.kurs
+         join auth.users u on u.id = auth.uid() left join profiler p on p.id = u.id
+   where i.kurs = k and i.epost = lower(trim(kurs_invitasjon_info.epost)) and public.er_kursansvarlig(k)
+$$;
+
+-- Kalles av studieappen ved innlogging: invitasjoner til denne (bekreftede) e-posten blir plasser i lærerteamene.
+create or replace function public.bruk_invitasjoner() returns int
+  language plpgsql security definer set search_path = public, auth as
+$$
+declare e text; n int;
+begin
+  select lower(u.email) into e from auth.users u where u.id = auth.uid() and u.email_confirmed_at is not null;
+  if e is null then return 0; end if;
+  insert into kurs_larer (kurs, larer, rolle)
+    select i.kurs, auth.uid(), i.rolle from kurs_invitasjon i join kurs c on c.id = i.kurs where i.epost = e and c.eier <> auth.uid()
+    on conflict on constraint kurs_larer_pkey do nothing;
+  delete from kurs_invitasjon where epost = e;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+revoke execute on function public.mine_laererkurs(), public.kurs_team(uuid), public.kurs_larerteam(uuid), public.kurs_legg_til_larer(uuid, text, text),
+  public.kurs_sett_rolle(uuid, uuid, text), public.kurs_fjern_larer(uuid, uuid), public.kurs_fjern_invitasjon(uuid, text),
+  public.kurs_invitasjon_info(uuid, text), public.bruk_invitasjoner() from public, anon;
+grant execute on function public.mine_laererkurs(), public.kurs_team(uuid), public.kurs_larerteam(uuid), public.kurs_legg_til_larer(uuid, text, text),
+  public.kurs_sett_rolle(uuid, uuid, text), public.kurs_fjern_larer(uuid, uuid), public.kurs_fjern_invitasjon(uuid, text),
+  public.kurs_invitasjon_info(uuid, text), public.bruk_invitasjoner() to authenticated;
