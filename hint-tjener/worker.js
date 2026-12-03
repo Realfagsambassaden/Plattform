@@ -1272,8 +1272,19 @@ async function redigerHent(request, env, b, h) {
   if (!env.GITHUB_TOKEN) return json({ feil: "Redigering er ikke satt opp ennå (mangler GITHUB_TOKEN)." }, 503, h);
   const f = ghFil(b); if (!f) return json({ feil: "Ugyldig fil." }, 400, h);
   const ut = await utkast(env, f.repo, u);
+  // Hold utkastet oppdatert med det siste fra læreboka (main), så redaktøren ser andres endringer og konflikter oppdages
+  // med en gang (Bens ønske 3. des. 2026). 201 = flettet inn, 204 = ingenting nytt, 409 = konflikt (utkastet røres ikke).
+  let konflikt = false;
+  if (ut.aktiv) {
+    const m = await fetch(`https://api.github.com/repos/${f.repo}/merges`, {
+      method: "POST", body: JSON.stringify({ base: ut.gren, head: "main", commit_message: "Oppdater utkastet med det siste fra læreboka" }),
+      headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fysikkhjelp-redigering", "Content-Type": "application/json" },
+    }).catch(() => null);
+    konflikt = !!m && m.status === 409;
+  }
   const d = await gh(env, "GET", `repos/${f.repo}/contents/${f.fil}?ref=${encodeURIComponent(ut.aktiv ? ut.gren : "main")}`);
-  return json({ innhold: b64ut(d.content), sha: d.sha, utkast: utkastInfo(ut) }, 200, h);
+  const info = utkastInfo(ut); if (info) info.konflikt = konflikt;
+  return json({ innhold: b64ut(d.content), sha: d.sha, utkast: info }, 200, h);
 }
 async function redigerLagre(request, env, b, h) {
   const u = await redaktor(request, env);
