@@ -6,6 +6,7 @@ institusjon: NTNU Ålesund
 emnekode: IFYA1000
 niva: ingenior
 kilde: utvalg
+skjult: true   # Bens beslutning 3. des. 2026: bare for studenter med kode/QR til kurset, ingen offentlig side
 beskrivelse: Mekanikk, fluidmekanikk, svingninger og bølger for ingeniørstudenter.
 tekst: |
   Emnet har to deler: **grunnleggende mekanikk** og **fluidmekanikk, svingninger og bølger**. Mekanikkdelen er den samme som i IFYA1002.

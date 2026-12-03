@@ -746,7 +746,7 @@ function studieStart() {
     if (!tekst && !q.bilde) return varsle('Skriv, snakk eller last opp et bilde først.', true);
     if (q.ovelse && q.ovelse.svarform === 'bilde' && !q.bilde) return varsle('Ta bilde av utregningen først.', true);
     q.venter = true; tegn();
-    ki('/vurder', { sporsmal: { tekst: x.tekst, riktig: x.riktig + (x.tall && x.siffer ? ' (krav: ' + x.siffer + ' gjeldende siffer, regnet ut av appen)' : ''), forklaring: x.forklaring }, valgt: x.tall ? (x.tallInn || '') : x.alt[q.svart].svar, forklaring: tekst, bilde: q.bilde })
+    ki('/vurder', { sporsmal: { id: x.oppgave || undefined, tekst: x.tekst, riktig: x.riktig + (x.tall && x.siffer ? ' (krav: ' + x.siffer + ' gjeldende siffer, regnet ut av appen)' : ''), forklaring: x.forklaring }, valgt: x.tall ? (x.tallInn || '') : x.alt[q.svart].svar, forklaring: tekst, bilde: q.bilde })
       .then(function (d) {
         // Bildet må være studentens egen håndskrevne løsning. Nei: godkjennes ikke. Usikker: spør om bildet kan lagres for gjennomsyn.
         if (q.bilde && d.handskrift === 'nei') { q.kiSvar = { feil: IKKE_HAND }; q.kiBilde = false; return; }
@@ -986,7 +986,7 @@ function studieStart() {
     if (!L) return;
     var gamle = [], st = +u.ramme.startuke || 0, n0 = 0;
     u.moduler.forEach(function (m) { m.uker.forEach(function (w) { n0++; gamle.push({ m: m, w: w, kal: st ? ((st + n0 - 2) % 52) + 1 : null }); }); });
-    var forste = ukerAv(L.uker[0].uke).fra, brukteM = {}, mods = [], uke = 0;
+    var forste = ukerAv(L.uker[0].uke).fra, brukteM = {}, mods = [], uke = 0, kravPlan = [];
     L.uker.forEach(function (k) {
       var ut = k.undertemaer.map(function (x) { return NETTSTED + '/' + x; }).filter(function (x) { var p = x.split('/'); return K[p[1]] && K[p[1]].undertemaer[p[2]]; });
       var n = ukerAv(k.uke).n, per = Math.ceil(ut.length / n), uker = [];
@@ -998,6 +998,7 @@ function studieStart() {
       var m = { navn: k.tittel.slice(0, 60), uker: uker };
       if (treff) { brukteM[treff.m.id] = 1; m.id = treff.m.id; m.beskjeder = treff.m.beskjeder || [];
         uker.forEach(function (w) { var g = gamle.find(function (x) { return x.m === treff.m && x.kal === w.kal; }); if (g) w.id = g.w.id; }); }
+      if (okt) k.okter.forEach(function (o, oi) { if ((o.arbeidskrav || []).length) kravPlan.push({ uke: uke - n + 1, kal: uker[0].kal, okt: oi + 1, okttittel: o.tittel || '', modul: k.tittel, ut: okt[oi] ? okt[oi].ut : [], oppgaver: o.arbeidskrav }); });
       if (okt && okt[0].ut.length && okt[0].ut.length < ut.length) { uker[0].deling = okt[0].ut.length; uker[0].okttitler = okt.slice(0, 2).map(function (o) { return o.tittel.slice(0, 120); }); }
       uker.forEach(function (w) { delete w.kal; });
       mods.push(m);
@@ -1006,6 +1007,46 @@ function studieStart() {
     u.moduler = medId(mods); u.ramme.uker = uke; if (forste) u.ramme.startuke = forste;
     f.kiKommentar = 'Bygd etter løypa ' + L.tittel + ': ' + mods.length + ' moduler, ' + uke + ' uker' + (forste ? ' fra kalenderuke ' + forste : '') + ', i samme rekkefølge som løypa. Dra modulene eller bruk pilene for å endre rekkefølgen.';
     f.steg = 'moduler'; f.bekreftLoype = null; planlagreFag(); tegn();
+    if (kravPlan.length) kravFraLoype(L, kravPlan);
+  }
+  // Arbeidskrav per økt fra løypa (Bens beslutning 3. des. 2026): 1–4 oppgaver fra lærebøkene som studenten løser på papir
+  // og sender bilde av. Hver oppgave blir et spørsmål med fasit, og oppgavens id gjør at KI vurderer mot løsningsforslaget
+  // (hint-tjener/worker.js: losningFor). Frist: tirsdag kveld uka etter (før neste undervisningsdag). Arbeidskrav som
+  // allerede finnes i kurset med samme tittel, lages ikke på nytt.
+  function hentOppgaverP() {
+    if (Array.isArray(T.oppg)) return Promise.resolve(T.oppg);
+    return fetch('../oppgaver.json').then(function (r) { return r.ok ? r.json() : { oppgaver: [] }; }).catch(function () { return { oppgaver: [] }; })
+      .then(function (d) { T.oppg = d.oppgaver || []; return T.oppg; });
+  }
+  function kravFraLoype(L, plan) {
+    var f = T.fag, c = f.c, naa = new Date(), aar = naa.getFullYear();
+    hentOppgaverP().then(function (alle) {
+      var finnes = {}; (T.ovelser || []).forEach(function (o) { if (o.kurs === c.id) finnes[o.tittel] = 1; });
+      var rader = [], mangler = [];
+      plan.forEach(function (p) {
+        var sp = p.oppgaver.map(function (ref) {
+          var o = alle.filter(function (x) { return x.id.split('#')[0] === ref.url && x.tittel === ref.tittel; })[0];
+          if (!o) { mangler.push(ref.tittel); return null; }
+          var ut = o.tema && o.undertema ? NETTSTED + '/' + o.tema + '/' + o.undertema : (p.ut[0] || '');
+          return { tekst: o.oppgave, riktig: o.fasit || '(se løsningsforslaget)', forklaring: '', oppgave: o.id, undertema: ut.split('/').slice(1).join('/'), vanskelighet: 'middels', tall: true, feil: [] };
+        }).filter(Boolean);
+        if (!sp.length) return;
+        var tittel = ('Uke ' + p.uke + ', økt ' + p.okt + ': ' + (p.okttittel || p.modul)).slice(0, 120);
+        if (finnes[tittel]) return;
+        var kal = p.kal, fr = null;
+        if (kal) { var a = kal < isoUke(naa) - 26 ? aar + 1 : aar; fr = mandag(a, kal); fr.setUTCDate(fr.getUTCDate() + 8); fr.setUTCHours(22, 59, 0, 0); }
+        var ider = p.ut.length ? p.ut.slice(0, 20) : sp.map(function (x) { return NETTSTED + '/' + x.undertema; }).slice(0, 20);
+        rader.push({ kurs: c.id, tittel: tittel, tema: ider[0].split('/').slice(0, 2).join('/'), undertemaer: ider, kilde: 'egne', sporsmal: sp, svarform: 'bilde', tilfeldig: false,
+          antall: sp.length, krav: sp.length, frist: fr ? fr.toISOString() : null,
+          beskrivelse: 'Løs oppgavene på papir, og ta bilde av hver løsning. Fra løypa ' + L.tittel + '.' });
+      });
+      if (!rader.length) { if (mangler.length) varsle('Fant ikke disse oppgavene i lærebøkene: ' + mangler.slice(0, 4).join(', ') + (mangler.length > 4 ? ' …' : ''), true); return; }
+      return k.from('ovelser').insert(rader).select('*').then(sjekk).then(function (nye) {
+        T.ovelser = (T.ovelser || []).concat(nye || []);
+        varsle(rader.length + ' arbeidskrav er laget, to per uke' + (mangler.length ? '. Fant ikke ' + mangler.length + ' oppgaver: ' + mangler.slice(0, 3).join(', ') : '') + '.');
+        tegn();
+      });
+    }).catch(function (e) { varsle('Arbeidskravene ble ikke laget: ' + feilmelding(e), true); });
   }
   // Dashman (assets/js/dashman.js) får faget som er åpent i kursbyggeren, og kan sende tilbake et nytt oppsett.
   window.fhDashmanFag = function () {
@@ -1073,7 +1114,7 @@ function studieStart() {
     return LOYPER.map(function (L) {
       var a = L.uker[0].uke, b = L.uker[L.uker.length - 1].uke, spor = f.bekreftLoype === L.id;
       return '<button type="button" class="st-stor' + (spor ? ' fylt' : '') + '" data-h="fraLoype" data-id="' + esc(L.id) + '"><b>' + (spor ? 'Ja, erstatt oppsettet med ' + esc(L.tittel) : 'Bygg etter løypa ' + esc(L.tittel)) + '</b><span>' +
-        (spor ? 'Forrige oppsett kan hentes tilbake med «Angre». Materiale og beskjeder i de samme kalenderukene blir med.' : 'Nøyaktig ukeplanen fra løypa (uke ' + esc(String(a).split(/[–-]/)[0]) + '–' + esc(String(b).split(/[–-]/).pop()) + ', ' + L.uker.length + ' kapitler), uten KI. Du kan endre alt etterpå.') + '</span></button>';
+        (spor ? 'Forrige oppsett kan hentes tilbake med «Angre». Materiale og beskjeder i de samme kalenderukene blir med.' : 'Nøyaktig ukeplanen fra løypa (uke ' + esc(String(a).split(/[–-]/)[0]) + '–' + esc(String(b).split(/[–-]/).pop()) + ', ' + L.uker.length + ' kapitler), uten KI' + (L.uker.some(function (k2) { return (k2.okter || []).some(function (o) { return (o.arbeidskrav || []).length; }); }) ? ', med et lite arbeidskrav til hver økt' : '') + '. Du kan endre alt etterpå.') + '</span></button>';
     }).join('');
   }
   function angreKi() { var f = T.fag; if (!f.forrige) return; f.u.moduler = f.forrige; f.forrige = null; f.kiKommentar = ''; planlagreFag(); tegn(); varsle('Forrige oppsett er hentet tilbake.'); }
@@ -3532,7 +3573,7 @@ function studieStart() {
       if (!d || !d.sider) return;   // uten oversikten lenker vi til alle undertemaer
       var titler = {}; (d.temarekke || []).forEach(function (x) { titler[x.url] = x.tittel; });
       ALLE_LOYPER = d.loyper || [];
-      LOYPER = ALLE_LOYPER.filter(function (x) { return x.uker && x.uker.length; });
+      LOYPER = ALLE_LOYPER.filter(function (x) { return x.uker && x.uker.length; }).concat(d.kursmaler || []);   // kursmaler: skjulte løyper, bare til kursbyggeren
       FINNES = {}; Object.keys(d.sider).forEach(function (k) { var u = d.sider[k].undertemaUrl; if (u) (FINNES[u] = FINNES[u] || []).push({ url: '..' + k, tittel: titler[k] || '', niva: d.sider[k].niva || '' }); });
     }),
     window.fhKonto(),

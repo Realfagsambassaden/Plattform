@@ -154,6 +154,15 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
         for x in finnes:
             side = next((s for s in sider_per_tema.get(side_tema.get(x), []) if s['qmd'] == x), None)
             if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in ut: ut.append(f"{side_tema[x]}/{side['undertema']}")
+        # Arbeidskrav per økt: «<lærebok>/kapitler/<kap>/<side>.qmd: <oppgavetittel>». Studieappen finner oppgaven i oppgaver.json.
+        def krav_av(refs):
+            l = []
+            for ref in refs:
+                sti, _, tit = ref.partition(': ')
+                if not (P / sti).exists(): print(f'  ADVARSEL: løypa {L["id"]}: arbeidskrav på {sti}, som ikke finnes'); continue
+                if tit.strip() not in (P / sti).read_text(encoding='utf-8'): print(f'  ADVARSEL: løypa {L["id"]}: fant ikke oppgaven «{tit.strip()}» på {sti}')
+                l.append({'url': '/' + sti.replace('.qmd', '.html'), 'tittel': tit.strip()})
+            return l
         def ut_av(sider):
             l = []
             for x in sider:
@@ -162,9 +171,14 @@ for lf in sorted((P / 'loyper').glob('*.yml')):
                 if side and side['undertema'] and f"{side_tema[x]}/{side['undertema']}" not in l: l.append(f"{side_tema[x]}/{side['undertema']}")
             return l
         uker_kap.append({'tittel': k['tittel'], 'uke': str(k.get('uke') or ''), 'undertemaer': ut, **({'tekst': k['tekst'].strip()} if k.get('tekst') else {}),
-                         **({'okter': [{'tittel': o.get('tittel', ''), 'undertemaer': ut_av(o.get('sider') or [])} for o in okter]} if okter else {})})
-    (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
-    loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse')},
+                         **({'okter': [{'tittel': o.get('tittel', ''), 'undertemaer': ut_av(o.get('sider') or []), 'arbeidskrav': krav_av(o.get('arbeidskrav') or [])} for o in okter]} if okter else {})})
+    # Skjulte løyper (skjult: true) er kursmaler for en underviser: ingen offentlig side, ikke i lister eller navigasjon.
+    # Studentene ser planen bare i kurset de er meldt på (med kode eller QR). Kursbyggeren får dem i loyper.json → kursmaler.
+    if L.get('skjult'):
+        (P / 'loyper' / f'{L["id"]}.qmd').unlink(missing_ok=True)
+    else:
+        (P / 'loyper' / f'{L["id"]}.qmd').write_text('\n'.join(q), encoding='utf-8')
+    loyper.append({**{k: L.get(k) for k in ('id', 'tittel', 'institusjon', 'emnekode', 'beskrivelse', 'skjult')},
                    'oversikt': f'loyper/{L["id"]}.qmd', 'sider': rekke, 'struktur': [{'tittel': None, 'kapitler': kaps}], 'niva': L.get('niva'), 'uker': uker_kap})
 
 def html(q): return '/' + q.replace('.qmd', '.html')
@@ -211,6 +225,9 @@ for o in omrader:
     q.append('  </ul>\n</div>')
 q += ['</div>', '```', '']
 (UT / 'index.qmd').write_text('\n'.join(q), encoding='utf-8')
+
+kursmaler = [L for L in loyper if L.get('skjult')]
+loyper = [L for L in loyper if not L.get('skjult')]
 
 def i_loyper(sti):
     ut = []
@@ -359,6 +376,7 @@ sok.sort(key=lambda x: x['t'].lower())
                 **{k: L[k] for k in ('beskrivelse', 'institusjon', 'emnekode', 'niva') if L.get(k)},
                 'sider': [{'url': html(s['qmd']), 'tittel': s['tittel'], **({'ut': side_ut[s['qmd']]} if side_ut.get(s['qmd']) else {})} for s in L['sider']],
                 **({'uker': L['uker']} if L.get('uker') else {})} for L in loyper],
+    'kursmaler': [{'id': L['id'], 'tittel': L['tittel'], 'uker': L['uker']} for L in kursmaler if L.get('uker')],
     'sider': side_info}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 # ---- sidemeny (én, etter temaer) og toppmeny
